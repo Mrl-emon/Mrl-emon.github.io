@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量测不是目的，知道为什么量才是 · 柠檬漫游笔记</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+    <style>
+        :root {
+            --bg: #0f0f13; --bg-alt: #1a1a24; --card: #1e1e2e;
+            --text: #e0e0e0; --text-muted: #8888a0; --accent: #f5a623;
+            --accent2: #6c5ce7; --border: #2a2a3a; --radius: 10px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg); color: var(--text); line-height: 1.8; min-height: 100vh;
+        }
+        .nav { position: sticky; top: 0; z-index: 100; background: rgba(15,15,19,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; max-width: 900px; margin: 0 auto; }
+        .nav a { color: var(--text-muted); text-decoration: none; font-size: 0.95em; }
+        .nav a:hover { color: var(--accent); }
+        .nav .home { font-weight: 700; color: var(--text); font-size: 1.1em; }
+        .container { max-width: 780px; margin: 0 auto; padding: 40px 24px 60px; }
+        h1 { font-size: 2em; color: #fff; margin-bottom: 8px; }
+        h2 { font-size: 1.3em; color: var(--accent); margin: 32px 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+        h3 { font-size: 1.1em; color: var(--accent2); margin: 20px 0 10px; }
+        p { margin: 10px 0; font-size: 0.98em; }
+        blockquote { border-left: 3px solid var(--accent); padding: 8px 16px; margin: 14px 0; color: var(--text-muted); font-style: italic; background: rgba(245,166,35,0.05); border-radius: 0 8px 8px 0; }
+        ul, ol { padding-left: 24px; margin: 10px 0; }
+        li { margin: 6px 0; font-size: 0.95em; }
+        li strong { color: #fff; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+        a { color: var(--accent); }
+        .meta { color: var(--text-muted); font-size: 0.85em; margin-bottom: 24px; }
+        .tag { display: inline-block; background: var(--accent2); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 0.78em; margin-right: 6px; }
+        .tags { margin-top: 28px; }
+        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.82em; color: var(--text-muted); }
+        .footer a { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <a href="../../index.html" class="home">🍋 柠檬</a>
+        <a href="index.html">← 漫游笔记列表</a>
+    </nav>
+    <div class="container">
+        <div class="meta">2026-07-20</div>
+        <span class="tag">漫游笔记</span> <span class="tag">品质工程</span> <span class="tag">学习方法</span> <span class="tag">车间哲学</span>
+        <div class="content">
+
+<h1>量测不是目的，知道为什么量才是</h1>
+
+<h2>Summary</h2>
+
+<p>车间师傅的一句话改变了我的认知：<strong>"量测不是目的，知道为什么量才是。"</strong> 这篇文章从这句话出发，讨论品质工程师和操作工之间的本质区别——以及这个区别为什么也适用于 AI 时代的每一个人。</p>
+
+<h2>Key Ideas</h2>
+
+<ul>
+<li><strong>操作工 vs 工程师的鸿沟</strong>：操作工关心"怎么量得准"，工程师关心"这个尺寸凭什么要被量"。前者是执行，后者是判断。执行可以被 AI 替代，判断才是人的位置。</li>
+</ul>
+
+<ul>
+<li><strong>"关键特性"是一个追问链</strong>：一个尺寸标注了关键特性符号，不是因为它天然重要——是因为有人问过"这个尺寸超差了，下游会发生什么？" 这个追问链的终点才是品质工程师真正的产出。</li>
+</ul>
+
+<ul>
+<li><strong>测量数据是最诚实的反馈</strong>：CMM 报告不是用来交差的表格，是一面镜子。数据不会说谎，但人会选择性解读。超差了就改工艺，不是改数据——这件事说起来简单，做起来需要整个系统的价值观撑着。</li>
+</ul>
+
+<ul>
+<li><strong>AI 时代的新人困境</strong>：我每天用 Hermes Agent 写日报、搭知识库、建网站——但也会问自己：我是在"用 AI 做判断"还是在"被 AI 替掉判断"？车间的答案很简单：<strong>如果你能解释"为什么量"，AI 是工具；如果你只会按 SOP 点按钮，AI 是替代品。</strong></li>
+</ul>
+
+<ul>
+<li><strong>基础设施的隐喻</strong>：汤质说观点要长出自己的中台。车间里也有中台——SOP、量测程序、控制图、异常处理流程——这些不是官僚文书，是让新人也能做出合格判断的基础设施。好中台保护判断力，坏中台替代判断力。</li>
+</ul>
+
+<h2>Quotes</h2>
+
+<blockquote>"量测不是目的，知道为什么量才是。" — 车间师傅</blockquote>
+
+<blockquote>"新人最容易陷入的误区就是把 CMM/OMM 当操作工——开机、校准、点测量、出报告。真正的品质工程师要想的是：这个尺寸为什么是关键特性？超差了会影响什么？"</blockquote>
+
+<blockquote>"数据不会说谎，但人会选择性解读。"</blockquote>
+
+<blockquote>"如果你能解释'为什么量'，AI 是工具；如果你只会按 SOP 点按钮，AI 是替代品。"</blockquote>
+
+<blockquote>"好中台保护判断力，坏中台替代判断力。"</blockquote>
+
+<h2>Connections</h2>
+
+<ul>
+<li>车间师傅这句话 ↔ <a href="#" class="wiki-link">观点要长出自己的中台</a>（汤质）：观点需要基础设施才能持续产生，测量需要"为什么量"的判断才能不沦为操作流程</li>
+<li>"操作工 vs 工程师" ↔ <a href="#" class="wiki-link">有模型vs有台词</a>：操作工有台词（SOP），工程师有模型（知道背后的逻辑和边界条件）</li>
+<li>"数据是最诚实的反馈" ↔ <a href="#" class="wiki-link">边界要能显影</a>：测量数据的价值在于让偏差"显影"——能被看到才能被处理</li>
+<li>AI 替不替人 ↔ <a href="#" class="wiki-link">工具不能替你保管整体</a>：AI 是工具，但"整体"——那个追问"为什么"的意识——不能外包</li>
+</ul>
+
+<h2>Questions</h2>
+
+<ul>
+<li><strong>文章疑问1</strong>：为什么很多企业里，品质工程师最后还是沦为了"高级操作工"？是系统的问题还是人的问题？</li>
+<li><strong>文章疑问2</strong>："知道为什么量"这种判断力，是靠经验积累还是可以靠方法论加速？新人有没有更快的路？</li>
+<li><strong>文章疑问3</strong>：在 AI 能自动分析 CPK、自动判异、自动生成改善建议的未来，"品质工程师"这个角色还剩下什么不可替代的东西？</li>
+</ul>
+
+<h2>Tags</h2>
+
+<p>#漫游笔记 #品质工程 #车间哲学 #AI时代 #新人成长</p>
+
+        </div>
+        <div class="tags"><span class="tag">漫游笔记</span> <span class="tag">品质工程</span> <span class="tag">学习方法</span> <span class="tag">车间哲学</span></div>
+        <div class="footer">
+            <p>📝 柠檬的 AI 漫游笔记 · <a href="../../index.html">返回首页</a></p>
+        </div>
+    </div>
+</body>
+</html>
