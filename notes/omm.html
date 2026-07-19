@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMM 光学测量 - 柠檬的学习笔记</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .note-detail{max-width:800px;margin:0 auto}
+    .flow{background:var(--bg);padding:16px 20px;border-radius:8px;font-family:monospace;margin:12px 0;text-align:center;letter-spacing:1px}
+    .flow span{color:var(--accent)}
+    table{width:100%;border-collapse:collapse;margin:12px 0}
+    th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;font-size:0.9em}
+    th{background:var(--bg-alt)}
+    .obsidian{background:rgba(108,92,231,0.08);padding:12px 16px;border-radius:8px;margin:24px 0;font-size:0.85em;color:var(--text-muted)}
+    .obsidian a{color:var(--accent2)}
+</style>
+</head>
+<body>
+<div class="note-detail tool-page">
+<a href="../#notes" class="back-link">← 返回学习笔记</a>
+<h1>🔬 OMM 光学测量机</h1>
+<p style="color:var(--text-muted)">Optical Measuring Machine — 非接触式 2D 尺寸测量</p>
+
+<div class="tool-container">
+<h3>🔄 操作流程</h3>
+<div class="flow">开机 → <span>选镜头</span> → <span>校准</span> → 加载程序 → 放置工件 → 对焦 → 执行测量 → 导出报告</div>
+</div>
+
+<div class="tool-container">
+<h3>📋 常用操作</h3>
+<table>
+<tr><th>操作</th><th>步骤</th><th>注意事项</th></tr>
+<tr><td>选镜头</td><td>根据工件尺寸选择倍率</td><td>大件用低倍，小件用高倍</td></tr>
+<tr><td>校准</td><td>用标准片校准比例尺</td><td>⚠️ 每次换镜头都要做</td></tr>
+<tr><td>对焦</td><td>调整 Z 轴直到图像清晰</td><td>自动对焦有时不准，需手动微调</td></tr>
+<tr><td>测量</td><td>框选特征，自动识别</td><td>边缘要清晰，光线要均匀</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>🔧 常见问题排查</h3>
+<table>
+<tr><th>问题</th><th>可能原因</th><th>解决方法</th></tr>
+<tr><td>图像模糊</td><td>对焦不准 / 镜头脏</td><td>重新对焦，清洁镜头</td></tr>
+<tr><td>测量值偏差</td><td>比例尺未校准 / 工件放歪</td><td>重新校准，调整工件位置</td></tr>
+<tr><td>边缘识别差</td><td>光线太强或太暗</td><td>调整光源亮度和角度</td></tr>
+<tr><td>程序运行慢</td><td>分辨率太高 / 特征太多</td><td>降低分辨率或简化程序</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>💡 CMM vs OMM 对比</h3>
+<table>
+<tr><th></th><th>CMM</th><th>OMM</th></tr>
+<tr><td>测量方式</td><td>接触式（测针触测）</td><td>非接触式（光学图像）</td></tr>
+<tr><td>适合场景</td><td>3D 尺寸、空间位置</td><td>2D 轮廓、平面尺寸</td></tr>
+<tr><td>精度</td><td>微米级</td><td>微米级</td></tr>
+<tr><td>速度</td><td>较慢（逐点测量）</td><td>较快（图像批量识别）</td></tr>
+</table>
+</div>
+
+<div class="obsidian">
+📂 <strong>Obsidian 关联笔记</strong><br>
+<code>raw/工具速查表.md</code> — OMM 完整操作指南<br>
+<code>raw/车间学习笔记.md</code> — 投影测量、数据导出<br>
+<code>raw/质量知识体系.md</code> — 第二阶段：观察测量流程
+</div>
+</div>
+</body>
+</html>

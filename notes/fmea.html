@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FMEA 失效模式分析 - 柠檬的学习笔记</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .note-detail{max-width:800px;margin:0 auto}
+    table{width:100%;border-collapse:collapse;margin:12px 0}
+    th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;font-size:0.9em}
+    th{background:var(--bg-alt)}
+    .obsidian{background:rgba(108,92,231,0.08);padding:12px 16px;border-radius:8px;margin:24px 0;font-size:0.85em;color:var(--text-muted)}
+    .analogy{border-left:3px solid var(--accent);padding:12px 16px;background:var(--bg);border-radius:0 8px 8px 0;margin:12px 0}
+    .formula{text-align:center;font-size:1.3em;padding:16px;background:var(--bg);border-radius:8px;margin:12px 0;letter-spacing:2px}
+    .formula span{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="note-detail tool-page">
+<a href="../#notes" class="back-link">← 返回学习笔记</a>
+<h1>🎯 FMEA 失效模式分析</h1>
+<p style="color:var(--text-muted)">Failure Mode and Effects Analysis — 提前识别风险，防患于未然</p>
+
+<div class="tool-container">
+<h3>🚣 秀才赶考的故事</h3>
+<div class="analogy">
+秀才进京赶考，天气耽误行程改走水路。船上吟诗作对，嘲笑渔夫不懂诗词——"你失去了生命的 30%"。<br>
+江上忽起风浪，船翻了，秀才不会游泳。<br>
+渔夫笑道："<em>那你将失去生命的全部。</em>"<br><br>
+这就是 FMEA 的精髓：<em>秀才对"溺水"这个失效模式，严重度评估不足，发生度很高，探测度为零——风险极高。</em>
+</div>
+</div>
+
+<div class="tool-container">
+<h3>📊 核心公式</h3>
+<div class="formula">RPN = <span>S</span> × <span>O</span> × <span>D</span></div>
+<table>
+<tr><th>因子</th><th>含义</th><th>评分 (1-10)</th></tr>
+<tr><td>S (Severity) 严重度</td><td>失效后果有多严重？</td><td>1=几乎无影响 → 10=危及安全</td></tr>
+<tr><td>O (Occurrence) 发生度</td><td>失效发生的概率多大？</td><td>1=几乎不发生 → 10=必然发生</td></tr>
+<tr><td>D (Detection) 探测度</td><td>现有控制能多快发现？</td><td>1=一定能发现 → 10=无法发现</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>🔧 DFMEA vs PFMEA</h3>
+<table>
+<tr><th></th><th>DFMEA (设计)</th><th>PFMEA (过程)</th></tr>
+<tr><td>关注点</td><td>产品设计缺陷</td><td>制造过程缺陷</td></tr>
+<tr><td>时机</td><td>产品开发阶段</td><td>生产工艺开发阶段</td></tr>
+<tr><td>例子</td><td>手机壳设计太薄，摔了就裂</td><td>CNC 夹位偏差导致尺寸超差</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>📋 新版 FMEA 七步法</h3>
+<ol style="padding-left:24px;line-height:2;">
+<li><strong>规划准备</strong> — 定义项目范围、接口</li>
+<li><strong>结构分析</strong> — 展开产品/过程结构</li>
+<li><strong>功能分析</strong> — 每个元素的功能</li>
+<li><strong>失效分析</strong> — 每个功能可能的失效模式</li>
+<li><strong>风险分析</strong> — 评估 S/O/D，计算 RPN</li>
+<li><strong>优化</strong> — 制定改进措施，降低 RPN</li>
+<li><strong>文件化</strong> — 记录全部分析过程和结果</li>
+</ol>
+</div>
+
+<div class="obsidian">
+📂 <strong>Obsidian 关联笔记</strong><br>
+<code>raw/质量管理五大工具详解.md</code> — FMEA 章节<br>
+<code>raw/质量知识体系.md</code> — 第三阶段：深入学习 FMEA<br>
+<code>raw/异常案例库.md</code> — 用 5Why 分析异常，关联 FMEA
+</div>
+</div>
+</body>
+</html>

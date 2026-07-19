@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMM 三坐标测量 - 柠檬的学习笔记</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .note-detail { max-width:800px; margin:0 auto; }
+    .flow { background:var(--bg); padding:16px 20px; border-radius:8px; font-family:monospace; margin:12px 0; text-align:center; letter-spacing:1px; }
+    .flow span { color:var(--accent); }
+    table { width:100%; border-collapse:collapse; margin:12px 0; }
+    th,td { border:1px solid var(--border); padding:8px 12px; text-align:left; font-size:0.9em; }
+    th { background:var(--bg-alt); }
+    .obsidian { background:rgba(108,92,231,0.08); padding:12px 16px; border-radius:8px; margin:24px 0; font-size:0.85em; color:var(--text-muted); }
+    .obsidian a { color:var(--accent2); }
+</style>
+</head>
+<body>
+<div class="note-detail tool-page">
+<a href="../#notes" class="back-link">← 返回学习笔记</a>
+<h1>📐 CMM 三坐标测量机</h1>
+<p style="color:var(--text-muted);">Coordinate Measuring Machine — 精密三维尺寸测量</p>
+
+<div class="tool-container">
+<h3>🔄 操作流程</h3>
+<div class="flow">开机 → 回零 → <span>选测头</span> → <span>校准测头</span> → 加载程序 → 放置工件 → 执行测量 → 导出报告</div>
+</div>
+
+<div class="tool-container">
+<h3>📋 常用操作</h3>
+<table>
+<tr><th>操作</th><th>步骤</th><th>注意事项</th></tr>
+<tr><td>开机</td><td>开气源→开控制器→开电脑→启动软件</td><td>气压稳定在 0.4-0.6MPa</td></tr>
+<tr><td>校准测头</td><td>选标准球→定义测针→多角度触测</td><td>⚠️ 每天开工前必须做</td></tr>
+<tr><td>加载程序</td><td>打开程序→确认工件型号→检查坐标系</td><td>程序和工件要对应</td></tr>
+<tr><td>执行测量</td><td>放置工件→建立坐标系→开始测量</td><td>工件要清洁干净</td></tr>
+<tr><td>导出报告</td><td>测量完成→生成报告→保存/打印</td><td>报告格式按客户要求</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>🔧 常见问题排查</h3>
+<table>
+<tr><th>问题</th><th>可能原因</th><th>解决方法</th></tr>
+<tr><td>测头不响应</td><td>气压不足 / 测针松动</td><td>检查气压，重新安装测针</td></tr>
+<tr><td>测量值漂移</td><td>温度变化 / 测头未校准</td><td>等温度稳定，重新校准</td></tr>
+<tr><td>程序报错</td><td>坐标系错误 / 工件放偏</td><td>重新建立坐标系</td></tr>
+<tr><td>重复性差</td><td>工件未固定 / 测针磨损</td><td>检查夹具，更换测针</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>📅 校准周期</h3>
+<table>
+<tr><th>项目</th><th>周期</th><th>标准</th></tr>
+<tr><td>测头校准</td><td>每天</td><td>ISO 10360</td></tr>
+<tr><td>机器精度</td><td>每年</td><td>ISO 10360-2</td></tr>
+<tr><td>温度补偿</td><td>实时</td><td>20±2℃</td></tr>
+</table>
+</div>
+
+<div class="obsidian">
+📂 <strong>Obsidian 关联笔记</strong><br>
+<code>raw/工具速查表.md</code> — CMM 完整操作指南<br>
+<code>raw/车间学习笔记.md</code> — 机台编号、打样测量、制程参数<br>
+<code>raw/质量知识体系.md</code> — 学习路径：第二阶段实践任务
+</div>
+</div>
+</body>
+</html>

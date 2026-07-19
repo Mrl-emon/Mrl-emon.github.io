@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>色彩 & 阳极 - 柠檬的学习笔记</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .note-detail{max-width:800px;margin:0 auto}
+    .flow{background:var(--bg);padding:16px 20px;border-radius:8px;font-family:monospace;margin:12px 0;text-align:center;letter-spacing:1px}
+    .flow span{color:var(--accent)}
+    table{width:100%;border-collapse:collapse;margin:12px 0}
+    th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;font-size:0.9em}
+    th{background:var(--bg-alt)}
+    .obsidian{background:rgba(108,92,231,0.08);padding:12px 16px;border-radius:8px;margin:24px 0;font-size:0.85em;color:var(--text-muted)}
+    .color-tag{display:inline-block;width:16px;height:16px;border-radius:3px;margin-right:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="note-detail tool-page">
+<a href="../#notes" class="back-link">← 返回学习笔记</a>
+<h1>🎨 色彩测量 & 阳极处理</h1>
+<p style="color:var(--text-muted)">颜色标识系统 · 阳极氧化工艺 · 色差检测</p>
+
+<div class="tool-container">
+<h3>🏷️ 车间颜色标识系统</h3>
+<table>
+<tr><th><span class="color-tag" style="background:#4a90d9"></span>颜色</th><th>含义</th><th>场景</th></tr>
+<tr><td style="color:#4a90d9">🔵 蓝色</td><td>量产一测（正常）</td><td>合格品，正常流转</td></tr>
+<tr><td style="color:#e74c3c">🔴 红色</td><td>问题项</td><td>不合格品，需要处理</td></tr>
+<tr><td style="color:#f1c40f">🟡 黄色</td><td>偏差项</td><td>偏离标准但可让步接收</td></tr>
+<tr><td style="color:#e91e90">🩷 粉色</td><td>平整度对比</td><td>桥境内外园区区分</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>⚗️ 阳极氧化工艺 (F5-2)</h3>
+<div class="flow">
+<span>脱脂</span> → 水洗 → 中和 → <span>化抛</span> → 中和 → <span>氧化</span> → 色 ANO → <span>封孔</span>
+</div>
+<table>
+<tr><th>工序</th><th>作用</th></tr>
+<tr><td>脱脂</td><td>去除工件表面油脂和污染物</td></tr>
+<tr><td>中和</td><td>清除前序化学品残留</td></tr>
+<tr><td>化抛</td><td>化学抛光，提高表面光亮度</td></tr>
+<tr><td>氧化</td><td>在铝表面生成氧化膜，提高硬度和耐腐蚀</td></tr>
+<tr><td>封孔</td><td>封闭氧化膜微孔，防止污染和腐蚀</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>🔬 可靠性检测</h3>
+<table>
+<tr><th>检测项目</th><th>工具/方法</th><th>标准</th></tr>
+<tr><td>色差检测</td><td>色差仪 → 阳极槽</td><td>客户要求色差值</td></tr>
+<tr><td>膜厚测量</td><td>膜厚仪</td><td>阳极层厚度达标</td></tr>
+<tr><td>粗糙度</td><td>粗糙仪 → 阴极制成</td><td>Ra 值在允收范围</td></tr>
+<tr><td>脱落检测</td><td>百格测试 / 拉力测试</td><td>阳极层附着力合格</td></tr>
+<tr><td>耐候测试</td><td>盐雾 / 恒温恒湿 (360h)</td><td>无腐蚀、无变色</td></tr>
+<tr><td>抽样标准</td><td>3 片 / 15 片</td><td>IAC 抽量水准</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>📖 关键术语</h3>
+<table>
+<tr><th>术语</th><th>全称</th><th>含义</th></tr>
+<tr><td>ANO</td><td>Anodizing</td><td>阳极氧化</td></tr>
+<tr><td>MSDS</td><td>Material Safety Data Sheet</td><td>化学品安全说明书</td></tr>
+<tr><td>SEM</td><td>Scanning Electron Microscope</td><td>扫描电子显微镜</td></tr>
+<tr><td>ORT</td><td>Ongoing Reliability Test</td><td>持续可靠性测试</td></tr>
+</table>
+</div>
+
+<div class="obsidian">
+📂 <strong>Obsidian 关联笔记</strong><br>
+<code>raw/车间学习笔记.md</code> — 颜色标识系统、巡检制度<br>
+<code>raw/车间学习笔记-续.md</code> — 阳极处理流程 (F5-2)、术语对照<br>
+<code>raw/每日观察与记录.md</code> — 每日记录模板
+</div>
+</div>
+</body>
+</html>

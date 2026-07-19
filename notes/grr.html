@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRR 量具重复性 - 柠檬的学习笔记</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .note-detail{max-width:800px;margin:0 auto}
+    table{width:100%;border-collapse:collapse;margin:12px 0}
+    th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;font-size:0.9em}
+    th{background:var(--bg-alt)}
+    .obsidian{background:rgba(108,92,231,0.08);padding:12px 16px;border-radius:8px;margin:24px 0;font-size:0.85em;color:var(--text-muted)}
+    .analogy{border-left:3px solid var(--accent);padding:12px 16px;background:var(--bg);border-radius:0 8px 8px 0;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="note-detail tool-page">
+<a href="../#notes" class="back-link">← 返回学习笔记</a>
+<h1>📏 GRR 量具重复性与再现性</h1>
+<p style="color:var(--text-muted)">Gauge Repeatability & Reproducibility — 你的测量靠谱吗？</p>
+
+<div class="tool-container">
+<h3>⚖️ 称体重的比喻</h3>
+<div class="analogy">
+你站上秤，称 3 次都是 70kg → <em>重复性好</em>（同一人、同一工具、同一零件）<br>
+你和朋友都站同一把秤，都显示 70kg → <em>再现性好</em>（不同人、同一零件）<br><br>
+如果秤不准，你说自己减肥了其实没有——那就是<em>测量系统有问题</em>。
+</div>
+</div>
+
+<div class="tool-container">
+<h3>🔍 两个核心问题</h3>
+<table>
+<tr><th></th><th>重复性 Repeatability</th><th>再现性 Reproducibility</th></tr>
+<tr><td>问题</td><td>同一个人量同一个零件，每次结果一样吗？</td><td>不同人量同一个零件，结果一样吗？</td></tr>
+<tr><td>来源</td><td>量具本身波动</td><td>操作者差异</td></tr>
+<tr><td>例子</td><td>用卡尺量 10 次，有 1.98、2.02、2.05</td><td>小王量 2.00，小李量 2.05，小张量 1.97</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>📊 GRR 判定标准</h3>
+<table>
+<tr><th>GRR %</th><th>判定</th><th>行动</th></tr>
+<tr><td>&lt; 10%</td><td style="color:#51cf66">优秀</td><td>测量系统可靠，放心用</td></tr>
+<tr><td>10% - 20%</td><td style="color:#f5a623">可接受</td><td>可以使用，注意监控</td></tr>
+<tr><td>20% - 30%</td><td style="color:#ff6b6b">临界</td><td>需要改进，查找原因</td></tr>
+<tr><td>&gt; 30%</td><td style="color:#ff6b6b">不合格</td><td>必须维修或更换量具</td></tr>
+</table>
+</div>
+
+<div class="tool-container">
+<h3>🎯 NDC：量具能分辨多细？</h3>
+<div class="analogy">
+一把尺子最小刻度 1mm，但零件公差只有 0.1mm → 这把尺子不够用，<em>NDC 太低</em>。<br>
+<strong>要求：NDC ≥ 5</strong>（量具至少能分辨 5 种不同尺寸级别）
+</div>
+</div>
+
+<div class="tool-container">
+<h3>🏭 实际例子</h3>
+<p>手机壳厚度标准 <strong>2.0mm ± 0.1mm</strong></p>
+<table>
+<tr><th>指标</th><th>测什么</th><th>好的结果</th><th>差的结果</th></tr>
+<tr><td>CPK</td><td>产品本身质量</td><td>大部分在 1.95-2.05mm</td><td>有的 1.8，有的 2.2</td></tr>
+<tr><td>GRR</td><td>测量工具质量</td><td>量 10 次都是 2.00mm</td><td>量 10 次值波动大</td></tr>
+<tr><td>NDC</td><td>量具分辨力</td><td>能分辨 0.01mm</td><td>只能分辨 0.1mm</td></tr>
+</table>
+</div>
+
+<div class="obsidian">
+📂 <strong>Obsidian 关联笔记</strong><br>
+<code>raw/CPK-GRR-NDC通俗解释.md</code> — 称体重、射箭等日常比喻<br>
+<code>raw/工具速查表.md</code> — 按问题查找："测量结果不一致→检查 GRR"<br>
+<code>raw/质量知识体系.md</code> — 第二阶段基础概念
+</div>
+</div>
+</body>
+</html>
