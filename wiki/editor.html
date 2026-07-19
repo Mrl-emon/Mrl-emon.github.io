@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI漫游笔记 · 柠檬</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+    <style>
+        :root {
+            --bg: #0f0f13;
+            --bg-alt: #1a1a24;
+            --card: #1e1e2e;
+            --card-hover: #252538;
+            --text: #e0e0e0;
+            --text-muted: #8888a0;
+            --accent: #f5a623;
+            --accent2: #6c5ce7;
+            --border: #2a2a3a;
+            --radius: 10px;
+            --sidebar-w: 260px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== 侧边栏 ===== */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-width: var(--sidebar-w);
+            background: var(--bg-alt);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-header a {
+            color: var(--text);
+            font-size: 1.1em;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .sidebar-header a:hover { color: var(--accent); }
+        .sidebar-actions {
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .btn-new {
+            width: 100%;
+            padding: 10px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-new:hover { opacity: 0.85; }
+        .article-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        .article-list::-webkit-scrollbar { width: 5px; }
+        .article-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        .article-item {
+            padding: 12px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            transition: background 0.15s;
+            position: relative;
+        }
+        .article-item:hover { background: var(--card); }
+        .article-item.active { background: var(--card-hover); border-left: 3px solid var(--accent); padding-left: 11px; }
+        .article-item .art-date { font-size: 0.75em; color: var(--text-muted); }
+        .article-item .art-title { font-size: 0.92em; font-weight: 600; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .article-item .art-preview { font-size: 0.78em; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .article-item .art-delete {
+            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--text-muted); font-size: 1em; cursor: pointer;
+            opacity: 0; transition: opacity 0.15s;
+        }
+        .article-item:hover .art-delete { opacity: 1; }
+        .article-item .art-delete:hover { color: #e74c3c; }
+        .article-empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 20px;
+            font-size: 0.9em;
+        }
+
+        /* ===== 编辑器主体 ===== */
+        .editor-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .editor-toolbar {
+            display: flex;
+            gap: 4px;
+            padding: 10px 18px;
+            background: var(--bg-alt);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+        .tb-group {
+            display: flex;
+            gap: 2px;
+            padding-right: 10px;
+            margin-right: 10px;
+            border-right: 1px solid var(--border);
+        }
+        .tb-btn {
+            width: 34px; height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.15s;
+        }
+        .tb-btn:hover { background: var(--card); color: var(--text); }
+        .tb-btn.active { background: var(--accent2); color: #fff; }
+        .tb-btn svg { width: 16px; height: 16px; }
+
+        .editor-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 40px;
+        }
+        .editor-scroll::-webkit-scrollbar { width: 6px; }
+        .editor-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        /* 元数据区 */
+        .meta-area {
+            max-width: 780px;
+            margin: 0 auto 20px;
+            padding: 16px 20px;
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+        .meta-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .meta-row:last-child { margin-bottom: 0; }
+        .meta-label {
+            font-size: 0.82em;
+            color: var(--text-muted);
+            min-width: 50px;
+        }
+        .meta-input {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.88em;
+            outline: none;
+            font-family: inherit;
+        }
+        .meta-input:focus { border-color: var(--accent2); }
+        .meta-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .tag-badge {
+            background: var(--accent2);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .tag-badge:hover { opacity: 0.7; }
+
+        /* 编辑区 */
+        .edit-area {
+            max-width: 780px;
+            margin: 0 auto;
+            min-height: 500px;
+        }
+        .edit-area h1 {
+            font-size: 1.8em;
+            margin: 0 0 24px;
+            color: #fff;
+            outline: none;
+            border-bottom: none;
+        }
+        .edit-area h2 {
+            font-size: 1.3em;
+            margin: 28px 0 14px;
+            color: var(--accent);
+            outline: none;
+        }
+        .edit-area h3 {
+            font-size: 1.1em;
+            margin: 20px 0 10px;
+            color: var(--accent2);
+            outline: none;
+        }
+        .edit-area p { margin: 8px 0; outline: none; font-size: 0.95em; line-height: 1.8; }
+        .edit-area blockquote {
+            border-left: 3px solid var(--accent);
+            padding: 8px 16px;
+            margin: 12px 0;
+            color: var(--text-muted);
+            font-style: italic;
+            background: rgba(245,166,35,0.05);
+            border-radius: 0 8px 8px 0;
+            outline: none;
+        }
+        .edit-area ul, .edit-area ol { padding-left: 24px; margin: 8px 0; }
+        .edit-area li { margin: 4px 0; font-size: 0.95em; outline: none; }
+        .edit-area hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+        .edit-area strong { color: #fff; }
+        .edit-area em { color: var(--accent); }
+
+        /* 占位提示 */
+        .placeholder-hint {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.9em;
+        }
+        .edit-area:empty::before {
+            content: '从这里开始写作...';
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* 底部操作栏 */
+        .editor-footer {
+            max-width: 780px;
+            margin: 24px auto 40px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .btn-save {
+            padding: 8px 20px;
+            background: var(--accent2);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.9em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-save:hover { opacity: 0.85; }
+        .btn-outline {
+            padding: 8px 20px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--text); }
+        .save-status {
+            font-size: 0.82em;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+        .save-status.saved { color: #2ecc71; }
+        .save-status.error { color: #e74c3c; }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .editor-scroll { padding: 20px 16px; }
+            .meta-area, .edit-area, .editor-footer { max-width: 100%; }
+            .toolbar { padding: 8px; gap: 2px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 侧边栏 ===== -->
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <a href="../index.html">🍋 柠檬</a>
+        <span style="color:var(--text-muted);font-size:0.8em;">/漫游笔记</span>
+    </div>
+    <div class="sidebar-actions">
+        <button class="btn-new" onclick="newArticle()">+ 新建漫游笔记</button>
+    </div>
+    <div class="article-list" id="articleList">
+        <div class="article-empty">还没有文章<br>点击上方按钮开始</div>
+    </div>
+</aside>
+
+<!-- ===== 编辑器主体 ===== -->
+<main class="editor-main">
+    <!-- 工具栏 -->
+    <div class="editor-toolbar" id="toolbar">
+        <div class="tb-group">
+            <button class="tb-btn" data-cmd="bold" title="加粗 Ctrl+B"><b>B</b></button>
+            <button class="tb-btn" data-cmd="italic" title="斜体 Ctrl+I"><i>I</i></button>
+            <button class="tb-btn" data-cmd="underline" title="下划线 Ctrl+U"><u>U</u></button>
+        </div>
+        <div class="tb-group">
+            <button class="tb-btn" data-cmd="formatBlock" data-arg="h1" title="一级标题">H1</button>
+            <button class="tb-btn" data-cmd="formatBlock" data-arg="h2" title="二级标题">H2</button>
+            <button class="tb-btn" data-cmd="formatBlock" data-arg="h3" title="三级标题">H3</button>
+            <button class="tb-btn" data-cmd="formatBlock" data-arg="p" title="正文">¶</button>
+        </div>
+        <div class="tb-group">
+            <button class="tb-btn" data-cmd="insertUnorderedList" title="无序列表">•≡</button>
+            <button class="tb-btn" data-cmd="insertOrderedList" title="有序列表">1.</button>
+        </div>
+        <div class="tb-group">
+            <button class="tb-btn" data-cmd="formatBlock" data-arg="blockquote" title="引用">❝</button>
+            <button class="tb-btn" data-cmd="insertHorizontalRule" title="分隔线">—</button>
+        </div>
+    </div>
+
+    <!-- 编辑区 -->
+    <div class="editor-scroll" id="editorScroll">
+        <!-- 元数据 -->
+        <div class="meta-area">
+            <div class="meta-row">
+                <span class="meta-label">标题</span>
+                <input class="meta-input" id="metaTitle" placeholder="文章标题..." oninput="markDirty()">
+            </div>
+            <div class="meta-row">
+                <span class="meta-label">标签</span>
+                <input class="meta-input" id="metaTags" placeholder="AI, 思考, 方法论...（逗号分隔）" oninput="markDirty()">
+            </div>
+        </div>
+
+        <!-- 正文编辑 -->
+        <div class="edit-area" id="editor" contenteditable="true">
+        </div>
+        <div class="placeholder-hint" style="max-width:780px;margin:0 auto 0;" id="placeholder">
+            点击上方 + 新建漫游笔记 开始写作，或从左侧列表选择已有文章
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="editor-footer">
+            <button class="btn-save" onclick="saveArticle()">💾 保存</button>
+            <button class="btn-outline" onclick="exportArticle()">📤 导出为 Markdown</button>
+            <button class="btn-outline" onclick="resetToTemplate()">📋 重置为模板格式</button>
+            <span class="save-status" id="saveStatus"></span>
+        </div>
+    </div>
+</main>
+
+<script>
+// ===== 数据管理 =====
+const STORAGE_KEY = 'ai_roaming_notes';
+let articles = [];
+let currentId = null;
+let isDirty = false;
+let autoSaveTimer = null;
+
+function loadArticles() {
+    try {
+        articles = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch(e) {
+        articles = [];
+    }
+    articles.sort((a,b) => (b.created || '').localeCompare(a.created || ''));
+}
+
+function saveArticles() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(articles));
+}
+
+function getArticle(id) {
+    return articles.find(a => a.id === id);
+}
+
+// ===== 模板格式 =====
+function getTemplate(title) {
+    const d = new Date();
+    const ds = d.toISOString().split('T')[0];
+    return {
+        id: 'art_' + Date.now(),
+        title: title || '未命名漫游笔记',
+        tags: [],
+        created: ds,
+        updated: ds,
+        content: `<h1>${title || '未命名漫游笔记'}</h1>
+
+<h2>Summary</h2>
+<p>这篇文章在说什么……（一两句话概括核心命题）</p>
+
+<h2>Key Ideas</h2>
+<ul>
+<li><strong>核心观点1</strong>：展开写……</li>
+<li><strong>核心观点2</strong>：展开写……</li>
+<li><strong>核心观点3</strong>：展开写……</li>
+</ul>
+
+<h2>Quotes</h2>
+<blockquote>值得引用的关键句子或段落</blockquote>
+<blockquote>另一段引用</blockquote>
+
+<h2>Connections</h2>
+<ul>
+<li>这个观点和 X 有什么关系？</li>
+<li>这件事让我想到了 Y……</li>
+</ul>
+
+<hr>
+<h2>Questions</h2>
+<ul>
+<li><strong>文章疑问1</strong>：这个问题没有完全想清楚，留在这里以后思考</li>
+<li><strong>文章疑问2</strong>：另一个需要继续追问的方向</li>
+<li><strong>文章疑问3</strong>：还有什么被遗漏的视角？</li>
+</ul>
+
+<h2>Tags</h2>
+<p></p>`
+    };
+}
+
+// ===== 渲染文章列表 =====
+function renderArticleList() {
+    const list = document.getElementById('articleList');
+    if (articles.length === 0) {
+        list.innerHTML = '<div class="article-empty">还没有文章<br>点击上方按钮开始</div>';
+        return;
+    }
+    list.innerHTML = articles.map(a => {
+        const preview = a.content.replace(/<[^>]+>/g, '').substring(0, 50);
+        return `
+        <div class="article-item${a.id === currentId ? ' active' : ''}" onclick="selectArticle('${a.id}')">
+            <div class="art-date">${a.created}</div>
+            <div class="art-title">${escapeHtml(a.title)}</div>
+            <div class="art-preview">${escapeHtml(preview)}${preview.length >= 50 ? '...' : ''}</div>
+            <button class="art-delete" onclick="event.stopPropagation(); deleteArticle('${a.id}')" title="删除">🗑</button>
+        </div>`;
+    }).join('');
+}
+
+function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+}
+
+// ===== 文章操作 =====
+function newArticle() {
+    if (isDirty && currentId) {
+        if (!confirm('当前文章未保存，确定创建新文章？')) return;
+    }
+    const tpl = getTemplate('新的漫游笔记');
+    articles.unshift(tpl);
+    saveArticles();
+    currentId = tpl.id;
+    isDirty = false;
+    loadArticleToEditor(tpl);
+    renderArticleList();
+    document.getElementById('editor').focus();
+}
+
+function selectArticle(id) {
+    if (isDirty && currentId && currentId !== id) {
+        if (!confirm('当前文章未保存，确定切换？')) return;
+    }
+    const article = getArticle(id);
+    if (!article) return;
+    currentId = id;
+    isDirty = false;
+    loadArticleToEditor(article);
+    renderArticleList();
+}
+
+function deleteArticle(id) {
+    if (!confirm('确定删除这篇文章？此操作不可撤销。')) return;
+    articles = articles.filter(a => a.id !== id);
+    saveArticles();
+    if (currentId === id) {
+        currentId = null;
+        clearEditor();
+    }
+    renderArticleList();
+}
+
+function loadArticleToEditor(article) {
+    document.getElementById('metaTitle').value = article.title || '';
+    document.getElementById('metaTags').value = (article.tags || []).join(', ');
+    document.getElementById('editor').innerHTML = article.content || '';
+    document.getElementById('placeholder').style.display = 'none';
+    document.getElementById('editor').style.minHeight = '500px';
+    updateSaveStatus('已加载');
+}
+
+function clearEditor() {
+    currentId = null;
+    isDirty = false;
+    document.getElementById('metaTitle').value = '';
+    document.getElementById('metaTags').value = '';
+    document.getElementById('editor').innerHTML = '';
+    document.getElementById('placeholder').style.display = 'block';
+    document.getElementById('editor').style.minHeight = '0';
+    document.getElementById('saveStatus').textContent = '';
+}
+
+function markDirty() {
+    isDirty = true;
+    document.getElementById('saveStatus').textContent = '';
+    // 自动保存
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+        if (isDirty && currentId) {
+            saveArticle(true);
+        }
+    }, 5000);
+}
+
+function saveArticle(silent) {
+    if (!currentId) {
+        if (!silent) alert('请先新建一篇文章');
+        return;
+    }
+    const article = getArticle(currentId);
+    if (!article) return;
+    article.title = document.getElementById('metaTitle').value.trim() || '未命名漫游笔记';
+    article.tags = document.getElementById('metaTags').value.split(',').map(t => t.trim()).filter(Boolean);
+    article.content = document.getElementById('editor').innerHTML;
+    article.updated = new Date().toISOString().split('T')[0];
+    saveArticles();
+    isDirty = false;
+    updateSaveStatus(silent ? '已自动保存' : '已保存 ✓');
+    renderArticleList();
+}
+
+function updateSaveStatus(msg) {
+    const el = document.getElementById('saveStatus');
+    el.textContent = msg;
+    el.className = 'save-status saved';
+    setTimeout(() => {
+        if (el.textContent === msg) {
+            el.textContent = '';
+            el.className = 'save-status';
+        }
+    }, 3000);
+}
+
+function exportArticle() {
+    if (!currentId) { alert('没有可导出的文章'); return; }
+    const article = getArticle(currentId);
+    if (!article) return;
+    // 同步最新内容
+    article.title = document.getElementById('metaTitle').value.trim() || '未命名漫游笔记';
+    article.tags = document.getElementById('metaTags').value.split(',').map(t => t.trim()).filter(Boolean);
+    article.content = document.getElementById('editor').innerHTML;
+    
+    // 转 Markdown
+    let md = `---\ntitle: "${article.title}"\ntags: [${article.tags.join(', ')}]\ncreated: ${article.created}\nupdated: ${article.updated}\nstatus: seedling\n---\n\n`;
+    md += htmlToMarkdown(article.content);
+    
+    // 下载
+    const blob = new Blob([md], {type: 'text/markdown'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${article.created}-${article.title.replace(/[\\/:*?"<>|]/g,'_')}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    updateSaveStatus('已导出 Markdown');
+}
+
+function htmlToMarkdown(html) {
+    // 简单的 HTML → Markdown 转换
+    let md = html;
+    md = md.replace(/<h1>(.*?)<\/h1>/gi, '# $1\n\n');
+    md = md.replace(/<h2>(.*?)<\/h2>/gi, '## $1\n\n');
+    md = md.replace(/<h3>(.*?)<\/h3>/gi, '## $1\n\n');
+    md = md.replace(/<p>(.*?)<\/p>/gi, '$1\n\n');
+    md = md.replace(/<strong>(.*?)<\/strong>/gi, '**$1**');
+    md = md.replace(/<b>(.*?)<\/b>/gi, '**$1**');
+    md = md.replace(/<em>(.*?)<\/em>/gi, '*$1*');
+    md = md.replace(/<i>(.*?)<\/i>/gi, '*$1*');
+    md = md.replace(/<blockquote>(.*?)<\/blockquote>/gi, '> $1\n\n');
+    md = md.replace(/<ul>(.*?)<\/ul>/gi, '$1');
+    md = md.replace(/<ol>(.*?)<\/ol>/gi, '$1');
+    md = md.replace(/<li>(.*?)<\/li>/gi, '- $1\n');
+    md = md.replace(/<hr\s*\/?>/gi, '---\n\n');
+    md = md.replace(/<br\s*\/?>/gi, '\n');
+    md = md.replace(/<[^>]+>/g, '');
+    md = md.replace(/\n{3,}/g, '\n\n');
+    return md.trim();
+}
+
+function resetToTemplate() {
+    if (!currentId) { alert('请先新建或选择一篇文章'); return; }
+    if (!confirm('重置后当前内容将被模板替换，确定？')) return;
+    const article = getArticle(currentId);
+    if (!article) return;
+    const tpl = getTemplate(article.title);
+    article.content = tpl.content;
+    saveArticles();
+    loadArticleToEditor(article);
+    isDirty = false;
+    updateSaveStatus('已重置为模板');
+}
+
+// ===== 编辑器绑定 =====
+const editor = document.getElementById('editor');
+
+// 监听编辑变化
+editor.addEventListener('input', markDirty);
+document.getElementById('metaTitle').addEventListener('input', function() {
+    markDirty();
+    // 同步更新内容中的 h1
+    if (currentId) {
+        const h1 = editor.querySelector('h1');
+        if (h1) h1.textContent = this.value || '未命名漫游笔记';
+    }
+});
+
+// 工具栏
+document.getElementById('toolbar').addEventListener('click', function(e) {
+    const btn = e.target.closest('.tb-btn');
+    if (!btn) return;
+    e.preventDefault();
+    const cmd = btn.dataset.cmd;
+    const arg = btn.dataset.arg || null;
+    document.execCommand(cmd, false, arg);
+    editor.focus();
+    markDirty();
+});
+
+// 快捷键
+editor.addEventListener('keydown', function(e) {
+    if (e.ctrlKey || e.metaKey) {
+        switch(e.key.toLowerCase()) {
+            case 'b': e.preventDefault(); document.execCommand('bold'); break;
+            case 'i': e.preventDefault(); document.execCommand('italic'); break;
+            case 'u': e.preventDefault(); document.execCommand('underline'); break;
+            case 's': e.preventDefault(); saveArticle(); break;
+        }
+    }
+    markDirty();
+});
+
+// 用户离开前提示
+window.addEventListener('beforeunload', function(e) {
+    if (isDirty && currentId) {
+        e.preventDefault();
+        e.returnValue = '你有未保存的更改';
+    }
+});
+
+// ===== 初始化 =====
+loadArticles();
+renderArticleList();
+
+// 如果有文章，自动选择第一篇
+if (articles.length > 0) {
+    selectArticle(articles[0].id);
+}
+</script>
+
+</body>
+</html>
