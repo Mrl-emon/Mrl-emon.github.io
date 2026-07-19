@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正则测试 - 柠檬的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .regex-layout{display:flex;gap:16px}
+    .regex-pane{flex:1;display:flex;flex-direction:column}
+    .regex-pane label{margin-bottom:6px;font-weight:600;font-size:0.9em;color:var(--text-muted)}
+    .regex-pane textarea{flex:1;min-height:120px;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:monospace;font-size:0.95em;resize:vertical}
+    #regexInput{font-family:"Fira Code","Cascadia Code",monospace;font-size:1.1em;letter-spacing:1px}
+    .flags-row{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+    .flags-row label{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:0.85em;color:var(--text-muted)}
+    .match-highlight{background:rgba(245,166,35,0.3);border-radius:2px}
+    .match-list{max-height:200px;overflow-y:auto;margin-top:8px}
+    .match-item{padding:6px 10px;background:var(--bg);border-radius:4px;margin:4px 0;font-family:monospace;font-size:0.9em;border-left:3px solid var(--accent)}
+    .match-pos{color:var(--text-muted);font-size:0.8em}
+    .quick-patterns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    .quick-patterns button{font-size:0.8em;padding:4px 12px;background:var(--bg-alt);color:var(--text);border:1px solid var(--border);border-radius:16px;cursor:pointer}
+    .quick-patterns button:hover{border-color:var(--accent)}
+    @media(max-width:768px){.regex-layout{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="tool-page" style="max-width:1000px">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>🧪 正则表达式测试</h1>
+<br>
+
+<div class="tool-container">
+    <div class="quick-patterns">
+        <span style="font-size:0.8em;color:var(--text-muted);align-self:center">快捷:</span>
+        <button onclick="setRegex('\\d+')">数字 \\d+</button>
+        <button onclick="setRegex('[a-zA-Z]+')">字母 [a-zA-Z]+</button>
+        <button onclick="setRegex('\\w+@\\w+\\.\\w+')">邮箱</button>
+        <button onclick="setRegex('1[3-9]\\d{9}')">手机号</button>
+        <button onclick="setRegex('https?://[^\\s]+')">URL</button>
+        <button onclick="setRegex('[\\u4e00-\\u9fff]+')">中文</button>
+    </div>
+
+    <label>正则表达式</label>
+    <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:1.2em;color:var(--accent)">/</span>
+        <input type="text" id="regexInput" value="\\d+" placeholder="输入正则..." style="flex:1">
+        <span style="font-size:1.2em;color:var(--accent)">/</span>
+        <div class="flags-row" style="margin:0">
+            <label><input type="checkbox" id="flagG" checked onchange="testRegex()">g</label>
+            <label><input type="checkbox" id="flagI" onchange="testRegex()">i</label>
+            <label><input type="checkbox" id="flagM" onchange="testRegex()">m</label>
+        </div>
+    </div>
+
+    <div class="regex-layout" style="margin-top:16px">
+        <div class="regex-pane">
+            <label>测试文本</label>
+            <textarea id="testText" placeholder="输入要匹配的文本...">我的手机号是 13812345678，邮箱是 test@example.com。
+价格是 99.5 元，数量 100 件。
+网址 https://github.com/Mrl-emon</textarea>
+        </div>
+        <div class="regex-pane">
+            <label>匹配结果 <span id="matchCount" style="color:var(--accent)">0</span></label>
+            <div id="highlightArea" style="flex:1;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);overflow-y:auto;min-height:120px;font-family:monospace;font-size:0.95em;white-space:pre-wrap;word-break:break-all"></div>
+        </div>
+    </div>
+    <div class="match-list" id="matchList"></div>
+</div>
+</div>
+
+<script>
+const regexIn=document.getElementById('regexInput');
+const testText=document.getElementById('testText');
+const highlightArea=document.getElementById('highlightArea');
+const matchList=document.getElementById('matchList');
+const matchCount=document.getElementById('matchCount');
+
+function getFlags(){
+    return [
+        document.getElementById('flagG').checked?'g':'',
+        document.getElementById('flagI').checked?'i':'',
+        document.getElementById('flagM').checked?'m':''
+    ].join('');
+}
+
+function testRegex(){
+    const text=testText.value;
+    highlightArea.innerHTML='';
+    matchList.innerHTML='';
+    matchCount.textContent='0';
+    if(!text)return;
+
+    try{
+        const flags=getFlags();
+        const re=new RegExp(regexIn.value,flags);
+        const global=flags.includes('g');
+        const matches=[];
+        let m;
+        if(global){
+            while((m=re.exec(text))!==null){
+                matches.push({match:m[0],index:m.index,groups:m.slice(1)});
+                if(m[0]===''){re.lastIndex++;if(re.lastIndex>=text.length)break}
+            }
+        }else{
+            m=re.exec(text);
+            if(m)matches.push({match:m[0],index:m.index,groups:m.slice(1)});
+        }
+
+        matchCount.textContent=matches.length;
+
+        // 高亮显示
+        if(matches.length===0){highlightArea.textContent=text;return}
+        let html='',lastIdx=0;
+        for(const {match,index} of matches){
+            html+=escapeHtml(text.slice(lastIdx,index));
+            html+=`<span class="match-highlight">${escapeHtml(match)}</span>`;
+            lastIdx=index+match.length;
+        }
+        html+=escapeHtml(text.slice(lastIdx));
+        highlightArea.innerHTML=html;
+
+        // 匹配列表
+        matchList.innerHTML=matches.map(({match,index,groups},i)=>`
+            <div class="match-item">
+                <strong>#${i+1}</strong> <span class="match-pos">[${index}]</span> "${escapeHtml(match)}"
+                ${groups.length?`<br><span class="match-pos">捕获组: ${groups.map(g=>'"'+escapeHtml(g||'')+'"').join(', ')}</span>`:''}
+            </div>
+        `).join('');
+    }catch(e){
+        highlightArea.innerHTML=`<span class="error">正则错误: ${escapeHtml(e.message)}</span>`;
+    }
+}
+
+function setRegex(pattern){
+    regexIn.value=pattern;testRegex();
+}
+
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+regexIn.addEventListener('input',testRegex);
+testText.addEventListener('input',testRegex);
+testRegex();
+</script>
+</body>
+</html>

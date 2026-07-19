@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计算器 - 柠檬的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .calc{max-width:380px;margin:0 auto}
+    #display{width:100%;padding:18px;font-size:2em;text-align:right;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);margin-bottom:12px;font-family:monospace;min-height:72px;word-break:break-all}
+    .btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .btns button{padding:16px;font-size:1.2em;border:none;border-radius:8px;cursor:pointer;font-weight:600;transition:transform 0.1s,opacity 0.1s}
+    .btns button:active{transform:scale(0.95);opacity:0.8}
+    .num{background:#2a2a3a;color:var(--text)}
+    .op{background:var(--accent);color:#000}
+    .func{background:#3a3a50;color:var(--text)}
+    .wide{grid-column:span 2}
+</style>
+</head>
+<body>
+<div class="tool-page">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>🔢 计算器</h1>
+<div class="calc tool-container">
+    <div id="display">0</div>
+    <div class="btns">
+        <button class="func" onclick="clearAll()">C</button>
+        <button class="func" onclick="backspace()">⌫</button>
+        <button class="func" onclick="append('%')">%</button>
+        <button class="op" onclick="append('/')">÷</button>
+        <button class="num" onclick="append('7')">7</button>
+        <button class="num" onclick="append('8')">8</button>
+        <button class="num" onclick="append('9')">9</button>
+        <button class="op" onclick="append('*')">×</button>
+        <button class="num" onclick="append('4')">4</button>
+        <button class="num" onclick="append('5')">5</button>
+        <button class="num" onclick="append('6')">6</button>
+        <button class="op" onclick="append('-')">−</button>
+        <button class="num" onclick="append('1')">1</button>
+        <button class="num" onclick="append('2')">2</button>
+        <button class="num" onclick="append('3')">3</button>
+        <button class="op" onclick="append('+')">+</button>
+        <button class="func" onclick="append('.')">.</button>
+        <button class="num" onclick="append('0')">0</button>
+        <button class="func" onclick="toggleSign()">±</button>
+        <button class="op" onclick="calculate()">=</button>
+    </div>
+</div>
+</div>
+<script>
+let expr='0', lastWasOp=false;
+function update(){document.getElementById('display').textContent=expr||'0'}
+function append(c){
+    const ops='+-*/%';
+    if(expr==='0'&&c!=='.'&&!ops.includes(c)){expr=c}
+    else if(ops.includes(c)){
+        if(lastWasOp)expr=expr.slice(0,-1)+c;
+        else expr+=c;
+    }else{
+        if(ops.includes(expr.slice(-1)))lastWasOp=false;
+        expr+=c;
+    }
+    lastWasOp=ops.includes(c);
+    update();
+}
+function calculate(){
+    try{
+        let e=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+        let r=Function('"use strict";return ('+e+')')();
+        expr=Number.isFinite(r)?String(Math.round(r*1e10)/1e10):'Error';
+    }catch{expr='Error'}
+    lastWasOp=false;update();
+}
+function clearAll(){expr='0';lastWasOp=false;update()}
+function backspace(){expr=expr.length>1?expr.slice(0,-1):'0';lastWasOp=false;update()}
+function toggleSign(){if(expr!=='0'&&expr!=='Error'){expr=expr.startsWith('-')?expr.slice(1):'-'+expr;update()}}
+</script>
+</body>
+</html>

@@ -147,6 +147,30 @@ a:hover { text-decoration: underline; }
     background: rgba(245,166,35,0.1); color: var(--accent);
 }
 
+/* ===== 碎碎念 ===== */
+.thoughts-list {
+    max-width: 700px; margin: 0 auto;
+}
+.thought-item {
+    padding: 24px 0; border-bottom: 1px solid var(--border);
+    display: flex; gap: 20px;
+}
+.thought-item:last-child { border-bottom: none; }
+.thought-date {
+    min-width: 85px; font-size: 0.85em; color: var(--accent);
+    font-weight: 600; padding-top: 2px;
+}
+.thought-body { flex: 1; }
+.thought-body p { margin-bottom: 6px; line-height: 1.8; }
+.thought-body em { color: var(--accent); }
+.thought-tag {
+    font-size: 0.8em; color: var(--accent2); opacity: 0.7;
+}
+@media (max-width: 600px) {
+    .thought-item { flex-direction: column; gap: 4px; }
+    .thought-date { min-width: auto; }
+}
+
 /* ===== 工具页面通用 ===== */
 .tool-page {
     max-width: 800px; margin: 0 auto; padding: 40px 24px 80px;

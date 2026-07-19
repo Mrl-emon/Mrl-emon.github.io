@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>倒计时 & 番茄钟 - 柠檬的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .timer-display{font-size:4em;text-align:center;font-family:monospace;padding:20px;background:var(--bg);border-radius:12px;margin:16px 0;letter-spacing:4px}
+    .timer-controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .timer-controls button{font-size:1.1em;padding:12px 28px}
+    .pomo-presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+    .pomo-presets button{font-size:0.85em;padding:6px 16px;background:var(--bg-alt);color:var(--text);border:1px solid var(--border);border-radius:20px;cursor:pointer}
+    .pomo-presets button:hover{border-color:var(--accent)}
+    .pomo-presets button.active{background:var(--accent);color:#000;border-color:var(--accent)}
+    .pomo-status{text-align:center;font-size:1.1em;margin:8px 0;color:var(--accent)}
+    .custom-time{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+    .custom-time input{width:70px;text-align:center}
+    .timeline{display:flex;gap:4px;justify-content:center;margin-top:16px}
+    .timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--border)}
+    .timeline-dot.done{background:var(--accent2)}
+    .timeline-dot.active{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+</style>
+</head>
+<body>
+<div class="tool-page">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>⏱️ 倒计时 & 番茄钟</h1>
+
+<div class="tool-container" style="text-align:center">
+    <!-- 番茄钟预设 -->
+    <div class="pomo-presets">
+        <button class="active" onclick="setPomo(25,'🍅 专注')">🍅 25分钟</button>
+        <button onclick="setPomo(5,'☕ 短休息')">☕ 5分钟</button>
+        <button onclick="setPomo(15,'🫖 长休息')">🫖 15分钟</button>
+        <button onclick="setPomo(45,'📚 深度学习')">📚 45分钟</button>
+    </div>
+
+    <div class="pomo-status" id="pomoStatus">🍅 专注</div>
+
+    <div class="timer-display" id="timerDisplay">25:00</div>
+
+    <div class="timer-controls">
+        <button id="btnStart" onclick="toggleTimer()" style="background:#51cf66;min-width:100px;">▶ 开始</button>
+        <button onclick="resetTimer()" style="background:#e17055;">↺ 重置</button>
+    </div>
+
+    <!-- 自定义时间 -->
+    <div class="custom-time" style="margin-top:16px">
+        <span style="color:var(--text-muted);font-size:0.9em">自定义:</span>
+        <input type="number" id="customMin" value="30" min="1" max="180"> <span>分</span>
+        <input type="number" id="customSec" value="0" min="0" max="59"> <span>秒</span>
+        <button onclick="setCustom()" style="background:var(--bg-alt);color:var(--text);border:1px solid var(--border)">设置</button>
+    </div>
+
+    <!-- 番茄钟时间线 -->
+    <div class="timeline" id="timeline"></div>
+</div>
+</div>
+
+<script>
+let totalSec=25*60, remaining=totalSec, interval=null, pomos=[], currentPomo=0;
+let label='🍅 专注';
+
+function updateDisplay(){
+    const m=Math.floor(remaining/60), s=remaining%60;
+    document.getElementById('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    document.title=(remaining>0?String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):'⏰')+' - 番茄钟';
+}
+
+function toggleTimer(){
+    const btn=document.getElementById('btnStart');
+    if(interval){
+        clearInterval(interval);interval=null;
+        btn.textContent='▶ 继续';btn.style.background='#51cf66';
+    }else{
+        interval=setInterval(()=>{
+            if(remaining<=0){clearInterval(interval);interval=null;
+                document.getElementById('timerDisplay').textContent='⏰ 时间到！';
+                document.getElementById('btnStart').textContent='▶ 开始';
+                document.getElementById('btnStart').style.background='#51cf66';
+                new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACAf39/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f3+Af39/gH9/f4B/f38=').play().catch(()=>{});
+                addPomoDot();return;
+            }
+            remaining--;updateDisplay();
+        },1000);
+        btn.textContent='⏸ 暂停';btn.style.background='#f5a623';
+    }
+}
+
+function setPomo(min, lbl){
+    document.querySelectorAll('.pomo-presets button').forEach(b=>b.classList.remove('active'));
+    event.target.classList.add('active');
+    label=lbl;totalSec=min*60;resetTimer();
+    document.getElementById('pomoStatus').textContent=lbl;
+}
+
+function setCustom(){
+    const m=parseInt(document.getElementById('customMin').value)||0;
+    const s=parseInt(document.getElementById('customSec').value)||0;
+    if(m+s===0)return;
+    totalSec=m*60+s;label='⏱️ 自定义';resetTimer();
+    document.getElementById('pomoStatus').textContent=label;
+    document.querySelectorAll('.pomo-presets button').forEach(b=>b.classList.remove('active'));
+}
+
+function resetTimer(){
+    clearInterval(interval);interval=null;
+    remaining=totalSec;updateDisplay();
+    document.getElementById('btnStart').textContent='▶ 开始';
+    document.getElementById('btnStart').style.background='#51cf66';
+}
+
+function addPomoDot(){
+    pomos.push({label,totalSec});
+    renderTimeline();
+}
+
+function renderTimeline(){
+    document.getElementById('timeline').innerHTML=pomos.map((p,i)=>{
+        let cls='timeline-dot';
+        if(i===pomos.length-1)cls+=' active';
+        return `<div class="${cls}" title="${p.label} ${Math.floor(p.totalSec/60)}min"></div>`;
+    }).join('');
+}
+
+updateDisplay();
+</script>
+</body>
+</html>
