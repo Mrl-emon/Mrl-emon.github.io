@@ -196,6 +196,22 @@ a:hover { text-decoration: underline; }
 .formula span { color: var(--accent); }
 .color-dot { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
 
+/* ===== 下载页 ===== */
+.dl-container { max-width: 900px; margin: 0 auto; }
+.dl-section h3 { margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.dl-card { background: var(--card); border-radius: var(--radius); padding: 20px; border: 1px solid var(--border); display: flex; align-items: center; gap: 14px; transition: transform 0.15s, border-color 0.15s; color: inherit; }
+.dl-card:hover { transform: translateY(-2px); border-color: var(--accent); text-decoration: none; }
+.dl-icon { font-size: 2em; min-width: 48px; text-align: center; }
+.dl-info { flex: 1; min-width: 0; }
+.dl-info h4 { font-size: 0.95em; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-info .dl-meta { font-size: 0.75em; color: var(--text-muted); }
+.dl-size { font-size: 0.8em; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.upload-guide { background: rgba(108,92,231,0.08); padding: 20px 24px; border-radius: var(--radius); border: 1px dashed var(--accent2); }
+.upload-guide code { background: var(--bg); padding: 2px 8px; border-radius: 4px; color: var(--accent); font-size: 0.9em; }
+.upload-guide ol { padding-left: 20px; line-height: 2; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); grid-column: 1 / -1; }
+
 /* ===== 页脚 ===== */
 .footer {
     text-align: center; padding: 32px 24px;
