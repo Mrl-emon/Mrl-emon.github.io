@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>临时剪贴板 - 柠檬的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .clip-layout{display:flex;gap:16px;max-width:1100px}
+    .clip-input-pane{flex:1;min-width:300px}
+    .clip-board{flex:1.5;min-width:350px}
+    .clip-board .tool-container{max-height:70vh;overflow-y:auto}
+    #clipInput{width:100%;min-height:120px;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:0.95em;resize:vertical}
+    .clip-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .clip-actions button{padding:8px 16px;font-size:0.9em}
+    .clip-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;position:relative;transition:border-color 0.15s;cursor:pointer}
+    .clip-item:hover{border-color:var(--accent)}
+    .clip-item.copied{border-color:#51cf66;background:rgba(81,207,102,0.05)}
+    .clip-content{font-size:0.9em;line-height:1.6;word-break:break-all;white-space:pre-wrap;max-height:120px;overflow-y:auto;padding-right:30px}
+    .clip-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:0.75em;color:var(--text-muted)}
+    .clip-delete{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1em;padding:2px 6px;margin:0;position:absolute;top:8px;right:8px;opacity:0.5;transition:opacity 0.15s}
+    .clip-delete:hover{opacity:1;color:#ff6b6b}
+    .clip-copy-btn{background:rgba(108,92,231,0.15);color:var(--accent2);border:none;border-radius:4px;padding:3px 10px;font-size:0.8em;cursor:pointer;margin:0}
+    .clip-copy-btn:hover{background:rgba(108,92,231,0.3)}
+    .clip-empty{text-align:center;padding:40px 20px;color:var(--text-muted)}
+    .clip-count{font-size:0.85em;color:var(--accent);margin-bottom:8px}
+    .quick-paste{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+    .quick-paste button{font-size:0.75em;padding:3px 10px;background:var(--bg-alt);color:var(--text-muted);border:1px solid var(--border);border-radius:12px;cursor:pointer}
+    .quick-paste button:hover{color:var(--accent);border-color:var(--accent)}
+    @media(max-width:768px){.clip-layout{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="tool-page" style="max-width:1100px">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>📋 临时剪贴板</h1>
+<p style="color:var(--text-muted);margin-bottom:24px">粘贴内容 → 自动保存 → 点击卡片复制 → 用完即删</p>
+
+<div class="clip-layout">
+    <!-- 输入区 -->
+    <div class="clip-input-pane">
+        <div class="tool-container">
+            <label>📥 粘贴内容到这里</label>
+            <textarea id="clipInput" placeholder="Ctrl+V 粘贴文本内容&#10;支持多行、代码、笔记等"></textarea>
+            <div class="clip-actions">
+                <button onclick="addClip()">➕ 添加到剪贴板</button>
+                <button onclick="addClipAndClear()" style="background:#6c5ce7;">📤 添加并清空</button>
+                <button onclick="clearInput()" style="background:var(--bg-alt);color:var(--text);border:1px solid var(--border)">🗑 清空输入</button>
+            </div>
+            <div class="quick-paste" style="margin-top:12px">
+                <span style="font-size:0.75em;color:var(--text-muted)">快捷:</span>
+                <button onclick="pasteFromClipboard()">📋 读取剪贴板</button>
+                <button onclick="addAllCopied()">📦 全部加入</button>
+            </div>
+        </div>
+        <p style="font-size:0.8em;color:var(--text-muted);margin-top:8px">
+            💡 <strong>快捷键</strong>：Ctrl+Enter 添加并清空 | 内容自动保存，关掉页面也不丢
+        </p>
+    </div>
+
+    <!-- 剪贴板区 -->
+    <div class="clip-board">
+        <div class="tool-container">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <span class="clip-count" id="clipCount">0 条内容</span>
+                <button onclick="clearAll()" style="font-size:0.8em;padding:4px 12px;background:transparent;color:var(--text-muted);border:1px solid var(--border);margin:0">🗑 清空全部</button>
+            </div>
+            <div id="clipList">
+                <div class="clip-empty">还没有内容，去左边粘贴吧</div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'lemon_clipboard';
+let clips = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+const input = document.getElementById('clipInput');
+input.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); addClipAndClear(); }
+});
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(clips)); render(); }
+
+function addClip(){
+    const text = input.value.trim();
+    if(!text) return;
+    clips.unshift({id:Date.now(),content:text,time:new Date().toLocaleString('zh-CN')});
+    save();
+}
+
+function addClipAndClear(){ addClip(); input.value=''; input.focus(); }
+
+function clearInput(){ input.value=''; input.focus(); }
+
+function copyClip(id){
+    const item = clips.find(c => c.id === id);
+    if(!item) return;
+    navigator.clipboard.writeText(item.content).then(() => {
+        const el = document.querySelector(`[data-id="${id}"]`);
+        if(el){ el.classList.add('copied'); setTimeout(() => el.classList.remove('copied'), 800); }
+    });
+}
+
+function deleteClip(id){
+    clips = clips.filter(c => c.id !== id);
+    save();
+}
+
+function clearAll(){
+    if(!clips.length) return;
+    if(confirm(`确定删除全部 ${clips.length} 条内容？`)){ clips = []; save(); }
+}
+
+async function pasteFromClipboard(){
+    try{
+        const text = await navigator.clipboard.readText();
+        if(text.trim()){ input.value = text; }
+    }catch{ alert('无法读取剪贴板，请手动 Ctrl+V'); }
+}
+
+function render(){
+    document.getElementById('clipCount').textContent = clips.length + ' 条内容';
+    const list = document.getElementById('clipList');
+    if(!clips.length){ list.innerHTML = '<div class="clip-empty">还没有内容，去左边粘贴吧</div>'; return; }
+
+    list.innerHTML = clips.map(c => `
+        <div class="clip-item" data-id="${c.id}" onclick="copyClip(${c.id})">
+            <button class="clip-delete" onclick="event.stopPropagation();deleteClip(${c.id})" title="删除">✕</button>
+            <div class="clip-content">${escapeHtml(c.content)}</div>
+            <div class="clip-meta">
+                <span>${c.time}</span>
+                <button class="clip-copy-btn" onclick="event.stopPropagation();copyClip(${c.id})">📋 复制</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// 监听粘贴事件全局加入
+document.addEventListener('paste', e => {
+    if(document.activeElement === input) return; // 输入框内不拦截
+    const text = e.clipboardData.getData('text');
+    if(text.trim() && confirm('检测到粘贴内容，要加入剪贴板吗？\n\n' + text.slice(0,100) + (text.length>100?'...':''))){
+        clips.unshift({id:Date.now(),content:text,time:new Date().toLocaleString('zh-CN')});
+        save();
+    }
+});
+
+render();
+</script>
+</body>
+</html>
