@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二维码生成 - 立凯的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="tool-page">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>📱 二维码生成</h1>
+<br>
+
+<div class="tool-container">
+    <label>输入文字或链接</label>
+    <textarea id="qrInput" rows="4" placeholder="https://example.com 或任意文字">https://github.com/Mrl-emon</textarea>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:12px;">
+        <div><label>尺寸</label>
+            <select id="qrSize">
+                <option value="150">小 (150)</option>
+                <option value="250" selected>中 (250)</option>
+                <option value="350">大 (350)</option>
+                <option value="500">超大 (500)</option>
+            </select>
+        </div>
+        <button onclick="generateQR()">🔳 生成二维码</button>
+        <button onclick="downloadQR()" style="background:#6c5ce7;">💾 下载图片</button>
+    </div>
+
+    <div id="qrResult" style="text-align:center;margin-top:20px;min-height:150px;"></div>
+</div>
+</div>
+
+<script>
+let currentDataUrl = '';
+
+function generateQR() {
+    const text = document.getElementById('qrInput').value.trim();
+    const container = document.getElementById('qrResult');
+    if (!text) { container.innerHTML = '<span class="error">请输入内容</span>'; return; }
+    const size = document.getElementById('qrSize').value;
+    const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}`;
+    container.innerHTML = `<p style="margin-bottom:12px;color:#888;">${text.length > 40 ? text.slice(0,40)+'...' : text}</p>`;
+
+    // Load as data URL for download
+    const img = document.createElement('img');
+    img.src = url;
+    img.style.borderRadius = '8px';
+    img.onload = function() {
+        // Convert to data URL
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width; canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        currentDataUrl = canvas.toDataURL('image/png');
+    };
+    img.onerror = function() {
+        container.innerHTML = '<span class="error">生成失败，请检查网络连接</span>';
+    };
+    container.appendChild(img);
+}
+
+function downloadQR() {
+    if (!currentDataUrl) { alert('请先生成二维码'); return; }
+    const a = document.createElement('a');
+    a.href = currentDataUrl;
+    a.download = 'qrcode.png';
+    a.click();
+}
+
+// 自动生成
+generateQR();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>颜色选择器 - 立凯的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .color-picker-wrap { display:flex; gap:24px; flex-wrap:wrap; }
+    .picker-panel { flex:1; min-width:280px; }
+    #colorPicker { width:100%; height:120px; border:none; border-radius:8px; cursor:pointer; background:none; }
+    .color-preview { width:100%; height:80px; border-radius:8px; border:1px solid var(--border); margin-top:12px; }
+    .color-values { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+    .color-values div { background:var(--bg); padding:8px 12px; border-radius:6px; font-family:monospace; font-size:0.9em; }
+    .scheme-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:16px; }
+    .scheme-swatch { height:50px; border-radius:6px; cursor:pointer; transition:transform 0.15s; position:relative; }
+    .scheme-swatch:hover { transform:scale(1.08); }
+    .scheme-swatch span { position:absolute; bottom:2px; left:4px; font-size:0.65em; color:#fff; text-shadow:0 0 3px #000; }
+    .copied-toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--accent); color:#000; padding:8px 20px; border-radius:20px; font-weight:600; font-size:0.9em; z-index:999; display:none; }
+</style>
+</head>
+<body>
+<div class="tool-page">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>🎨 颜色选择器</h1>
+<br>
+
+<div class="tool-container color-picker-wrap">
+    <div class="picker-panel">
+        <label>选择颜色</label>
+        <input type="color" id="colorPicker" value="#6c5ce7">
+        <div class="color-preview" id="preview" style="background:#6c5ce7;"></div>
+    </div>
+    <div style="flex:1;min-width:240px;">
+        <label>颜色值（点击复制）</label>
+        <div class="color-values" id="colorValues"></div>
+    </div>
+</div>
+
+<div class="tool-container">
+    <h3>🎯 配色方案</h3>
+    <button onclick="generateScheme('complementary')" style="margin-right:8px;">互补色</button>
+    <button onclick="generateScheme('analogous')" style="margin-right:8px;background:#6c5ce7;">近似色</button>
+    <button onclick="generateScheme('triadic')" style="margin-right:8px;background:#00b894;">三角色</button>
+    <button onclick="generateScheme('mono')" style="background:#e17055;">单色调</button>
+    <div class="scheme-grid" id="schemeGrid"></div>
+</div>
+
+<div class="copied-toast" id="toast">已复制!</div>
+</div>
+
+<script>
+const picker = document.getElementById('colorPicker');
+const preview = document.getElementById('preview');
+const valuesEl = document.getElementById('colorValues');
+
+function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1,3), 16);
+    const g = parseInt(hex.slice(3,5), 16);
+    const b = parseInt(hex.slice(5,7), 16);
+    return { r, g, b };
+}
+
+function rgbToHex(r, g, b) {
+    return '#' + [r,g,b].map(x => Math.round(x).toString(16).padStart(2,'0')).join('');
+}
+
+function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r,g,b), min = Math.min(r,g,b);
+    let h, s, l = (max+min)/2;
+    if (max===min) h = s = 0;
+    else {
+        const d = max-min;
+        s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+        switch(max) {
+            case r: h = ((g-b)/d + (g<b?6:0))/6; break;
+            case g: h = ((b-r)/d + 2)/6; break;
+            case b: h = ((r-g)/d + 4)/6; break;
+        }
+    }
+    return { h: h*360, s: s*100, l: l*100 };
+}
+
+function hslToRgb(h, s, l) {
+    h /= 360; s /= 100; l /= 100;
+    let r, g, b;
+    if (s === 0) r = g = b = l;
+    else {
+        const hue2rgb = (p, q, t) => {
+            if (t < 0) t += 1; if (t > 1) t -= 1;
+            if (t < 1/6) return p + (q-p)*6*t;
+            if (t < 1/2) return q;
+            if (t < 2/3) return p + (q-p)*(2/3-t)*6;
+            return p;
+        };
+        const q = l < 0.5 ? l*(1+s) : l+s-l*s;
+        const p = 2*l - q;
+        r = hue2rgb(p, q, h+1/3); g = hue2rgb(p, q, h); b = hue2rgb(p, q, h-1/3);
+    }
+    return { r: Math.round(r*255), g: Math.round(g*255), b: Math.round(b*255) };
+}
+
+function updateDisplay(hex) {
+    preview.style.background = hex;
+    const { r, g, b } = hexToRgb(hex);
+    const hsl = rgbToHsl(r, g, b);
+    valuesEl.innerHTML = `
+        <div onclick="copyVal('${hex}')">HEX: ${hex}</div>
+        <div onclick="copyVal('rgb(${r},${g},${b})')">RGB: ${r}, ${g}, ${b}</div>
+        <div onclick="copyVal('hsl(${Math.round(hsl.h)},${Math.round(hsl.s)}%,${Math.round(hsl.l)}%)')">HSL: ${Math.round(hsl.h)}°, ${Math.round(hsl.s)}%, ${Math.round(hsl.l)}%</div>
+    `;
+}
+
+function copyVal(val) {
+    navigator.clipboard.writeText(val);
+    const t = document.getElementById('toast');
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 1200);
+}
+
+function generateScheme(type) {
+    const hex = picker.value;
+    const { r, g, b } = hexToRgb(hex);
+    const { h, s, l } = rgbToHsl(r, g, b);
+    let colors = [hex];
+    const grid = document.getElementById('schemeGrid');
+
+    switch(type) {
+        case 'complementary':
+            const crgb = hslToRgb((h+180)%360, s, l);
+            colors.push(rgbToHex(crgb.r, crgb.g, crgb.b));
+            break;
+        case 'analogous':
+            for (let i = -2; i <= 2; i++) {
+                const ah = (h + i*30 + 360) % 360;
+                const argb = hslToRgb(ah, s, l);
+                colors.push(rgbToHex(argb.r, argb.g, argb.b));
+            }
+            break;
+        case 'triadic':
+            [0, 120, 240].forEach(offset => {
+                const th = (h + offset) % 360;
+                const trgb = hslToRgb(th, s, l);
+                colors.push(rgbToHex(trgb.r, trgb.g, trgb.b));
+            });
+            break;
+        case 'mono':
+            [20, 40, 60, 80].forEach(lightness => {
+                const mrgb = hslToRgb(h, s, Math.min(lightness, 95));
+                colors.push(rgbToHex(mrgb.r, mrgb.g, mrgb.b));
+            });
+            break;
+    }
+
+    grid.innerHTML = colors.map(c => `
+        <div class="scheme-swatch" style="background:${c}" onclick="copyVal('${c}')">
+            <span>${c}</span>
+        </div>
+    `).join('');
+    if (colors.length < 5) {
+        for (let i = colors.length; i < 5; i++)
+            grid.innerHTML += '<div class="scheme-swatch" style="background:transparent;"></div>';
+    }
+}
+
+picker.addEventListener('input', () => updateDisplay(picker.value));
+updateDisplay('#6c5ce7');
+generateScheme('complementary');
+</script>
+</body>
+</html>

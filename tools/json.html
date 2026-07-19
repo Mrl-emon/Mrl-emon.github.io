@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON 格式化 - 立凯的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="tool-page" style="max-width:1000px;">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>📋 JSON 格式化</h1>
+<br>
+
+<div class="tool-container">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <button onclick="formatJson()">✨ 美化</button>
+        <button onclick="minifyJson()">📦 压缩</button>
+        <button onclick="validateJson()">✅ 校验</button>
+        <button onclick="escapeJson()">🔒 转义</button>
+        <button onclick="unescapeJson()">🔓 反转义</button>
+        <button onclick="copyOutput()" style="background:#6c5ce7;">📋 复制结果</button>
+        <button onclick="clearAll()" style="background:#e17055;">🗑 清空</button>
+    </div>
+
+    <div style="display:flex;gap:16px;">
+        <div style="flex:1;">
+            <label>输入</label>
+            <textarea id="jsonInput" rows="12" placeholder='{"name":"张三","age":25,"city":"上海"}'>{"name":"张三","age":25,"hobbies":["读书","编程","跑步"],"address":{"province":"浙江","city":"嘉善"}}</textarea>
+            <div id="inputInfo" style="font-size:0.8em;color:var(--text-muted);margin-top:4px;"></div>
+        </div>
+        <div style="flex:1;">
+            <label>输出</label>
+            <textarea id="jsonOutput" rows="12" readonly placeholder="格式化结果..."></textarea>
+            <div id="outputInfo" style="font-size:0.8em;color:var(--text-muted);margin-top:4px;"></div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+const input = document.getElementById('jsonInput');
+const output = document.getElementById('jsonOutput');
+const inputInfo = document.getElementById('inputInfo');
+const outputInfo = document.getElementById('outputInfo');
+
+function updateInputInfo(str) {
+    inputInfo.textContent = `字符: ${str.length} | 行: ${str.split('\n').length}`;
+}
+
+function updateOutputInfo(str) {
+    outputInfo.textContent = `字符: ${str.length} | 行: ${str.split('\n').length}`;
+}
+
+function parseInput() {
+    const val = input.value.trim();
+    updateInputInfo(val);
+    if (!val) throw new Error('输入为空');
+    return JSON.parse(val);
+}
+
+function formatJson() {
+    try {
+        const obj = parseInput();
+        const formatted = JSON.stringify(obj, null, 2);
+        output.value = formatted;
+        updateOutputInfo(formatted);
+        outputInfo.textContent += ' | ✅ 有效 JSON';
+        outputInfo.style.color = '#51cf66';
+    } catch (e) {
+        output.value = '';
+        outputInfo.textContent = '❌ ' + e.message;
+        outputInfo.style.color = '#ff6b6b';
+    }
+}
+
+function minifyJson() {
+    try {
+        const obj = parseInput();
+        const minified = JSON.stringify(obj);
+        output.value = minified;
+        updateOutputInfo(minified);
+        outputInfo.textContent += ' | ✅ 有效 JSON';
+        outputInfo.style.color = '#51cf66';
+    } catch (e) {
+        output.value = '';
+        outputInfo.textContent = '❌ ' + e.message;
+        outputInfo.style.color = '#ff6b6b';
+    }
+}
+
+function validateJson() {
+    try {
+        const obj = parseInput();
+        const count = countNodes(obj);
+        output.value = '✅ JSON 格式正确\n\n顶层类型: ' + (Array.isArray(obj) ? '数组' : '对象') + '\n节点总数: ' + count;
+        outputInfo.textContent = '✅ 有效 JSON | 节点: ' + count;
+        outputInfo.style.color = '#51cf66';
+    } catch (e) {
+        // 尝试定位错误
+        const msg = e.message;
+        const match = msg.match(/position (\d+)/);
+        let detail = '❌ ' + msg;
+        if (match) {
+            const pos = parseInt(match[1]);
+            const ctx = input.value.substring(Math.max(0,pos-20), Math.min(input.value.length, pos+20));
+            detail += '\n\n错误位置附近:\n...' + ctx + '...';
+        }
+        output.value = detail;
+        outputInfo.textContent = '❌ 格式错误';
+        outputInfo.style.color = '#ff6b6b';
+    }
+}
+
+function countNodes(obj) {
+    if (obj === null || typeof obj !== 'object') return 0;
+    let count = Array.isArray(obj) ? obj.length : Object.keys(obj).length;
+    for (const v of Object.values(obj)) {
+        if (v && typeof v === 'object') count += countNodes(v);
+    }
+    return count;
+}
+
+function escapeJson() {
+    output.value = JSON.stringify(input.value);
+    updateOutputInfo(output.value);
+}
+
+function unescapeJson() {
+    try {
+        const val = input.value.trim();
+        output.value = JSON.parse(val);
+        updateOutputInfo(output.value);
+    } catch (e) {
+        const val = input.value.replace(/^"|"$/g, '');
+        output.value = val.replace(/\\"/g,'"').replace(/\\\\/g,'\\').replace(/\\n/g,'\n').replace(/\\t/g,'\t');
+        updateOutputInfo(output.value);
+    }
+}
+
+function copyOutput() {
+    if (!output.value) return;
+    navigator.clipboard.writeText(output.value);
+    alert('已复制!');
+}
+
+function clearAll() {
+    input.value = '';
+    output.value = '';
+    inputInfo.textContent = '';
+    outputInfo.textContent = '';
+}
+
+input.addEventListener('input', () => updateInputInfo(input.value));
+updateInputInfo(input.value);
+formatJson();
+</script>
+</body>
+</html>

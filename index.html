@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>立凯的个人网站</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="nav-logo">🍋 立凯</a>
+            <ul class="nav-links">
+                <li><a href="#home">首页</a></li>
+                <li><a href="#tools">小工具</a></li>
+                <li><a href="#notes">学习笔记</a></li>
+                <li><a href="#works">作品集</a></li>
+            </ul>
+            <button class="nav-toggle">☰</button>
+        </div>
+    </nav>
+
+    <!-- 首页 / 个人介绍 -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>你好，我是 <span class="highlight">立凯</span> 👋</h1>
+            <p class="hero-subtitle">品质工程师 · Vibe Coder · 终身学习者</p>
+            <p class="hero-desc">
+                目前在立讯精密从事品质相关工作，每天在车间学习 CMM、OMM、SPC 等质量管理知识。<br>
+                业余时间用 Vibe Coding 做小工具，用 Obsidian 构建知识库。
+            </p>
+            <div class="hero-links">
+                <a href="https://github.com/Mrl-emon" class="btn" target="_blank">GitHub</a>
+                <a href="#tools" class="btn btn-outline">看看小工具 →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 小工具 -->
+    <section id="tools" class="section">
+        <h2 class="section-title">🧰 小工具</h2>
+        <p class="section-desc">Vibe Coding 做的小玩意，点进去直接用</p>
+        <div class="tools-grid">
+            <a href="tools/sweeper.html" class="tool-card">
+                <span class="tool-icon">🧹</span>
+                <h3>扫雷</h3>
+                <p>经典扫雷游戏网页版</p>
+            </a>
+            <a href="tools/random.html" class="tool-card">
+                <span class="tool-icon">🎲</span>
+                <h3>随机数/抽奖</h3>
+                <p>随机数生成 & 名单抽奖</p>
+            </a>
+            <a href="tools/password.html" class="tool-card">
+                <span class="tool-icon">🔑</span>
+                <h3>密码生成器</h3>
+                <p>生成安全随机密码</p>
+            </a>
+            <a href="tools/qrcode.html" class="tool-card">
+                <span class="tool-icon">📱</span>
+                <h3>二维码生成</h3>
+                <p>输入文字/链接生成二维码</p>
+            </a>
+            <a href="tools/color.html" class="tool-card">
+                <span class="tool-icon">🎨</span>
+                <h3>颜色选择器</h3>
+                <p>拾色器 & 配色方案</p>
+            </a>
+            <a href="tools/markdown.html" class="tool-card">
+                <span class="tool-icon">✍️</span>
+                <h3>Markdown 编辑器</h3>
+                <p>在线编辑 & 实时预览</p>
+            </a>
+            <a href="tools/json.html" class="tool-card">
+                <span class="tool-icon">📋</span>
+                <h3>JSON 格式化</h3>
+                <p>JSON 美化、压缩、校验</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- 学习笔记 -->
+    <section id="notes" class="section section-alt">
+        <h2 class="section-title">📝 学习笔记</h2>
+        <p class="section-desc">品质管理 · 测量技术 · 知识体系</p>
+        <div class="notes-grid">
+            <div class="note-card">
+                <h4>📐 CMM 三坐标测量</h4>
+                <p>坐标系建立、测针校准、程序编写、数据报告解读</p>
+                <span class="tag">进行中</span>
+            </div>
+            <div class="note-card">
+                <h4>🔬 OMM 光学测量</h4>
+                <p>2D 尺寸测量、自动识别、光源调节</p>
+                <span class="tag">进行中</span>
+            </div>
+            <div class="note-card">
+                <h4>📊 SPC 统计过程控制</h4>
+                <p>CPK、控制图、过程能力分析</p>
+                <span class="tag">计划中</span>
+            </div>
+            <div class="note-card">
+                <h4>🎯 FMEA 失效模式分析</h4>
+                <p>DFMEA / PFMEA 方法论与实践</p>
+                <span class="tag">计划中</span>
+            </div>
+            <div class="note-card">
+                <h4>📏 GRR 量具重复性</h4>
+                <p>测量系统分析、NDC、方差分析</p>
+                <span class="tag">计划中</span>
+            </div>
+            <div class="note-card">
+                <h4>🎨 色彩 & 阳极</h4>
+                <p>色差仪使用、阳极工艺参数</p>
+                <span class="tag">进行中</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 作品集 -->
+    <section id="works" class="section">
+        <h2 class="section-title">🚀 作品集</h2>
+        <p class="section-desc">Vibe Coding & AI 相关作品</p>
+        <div class="works-grid">
+            <div class="work-card">
+                <div class="work-header">
+                    <span class="work-icon">🤖</span>
+                    <h3>Hermes Agent 自动化</h3>
+                </div>
+                <p>AI 资讯日报、知识库关联、定时任务自动化工作流</p>
+                <div class="work-tags">
+                    <span>AI Agent</span><span>自动化</span><span>Obsidian</span>
+                </div>
+            </div>
+            <div class="work-card">
+                <div class="work-header">
+                    <span class="work-icon">📋</span>
+                    <h3>培训报告生成器</h3>
+                </div>
+                <p>企业培训全流程：笔记整理→Obsidian存档→心得周报→讲师评价</p>
+                <div class="work-tags">
+                    <span>Skill</span><span>自动化</span><span>培训</span>
+                </div>
+            </div>
+            <div class="work-card">
+                <div class="work-header">
+                    <span class="work-icon">🏗️</span>
+                    <h3>本网站</h3>
+                </div>
+                <p>个人网站搭建，从零到上线全过程</p>
+                <div class="work-tags">
+                    <span>HTML/CSS/JS</span><span>GitHub Pages</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>© 2026 立凯 · 用 <a href="https://github.com/Mrl-emon/Mrl-emon.github.io">GitHub Pages</a> 搭建</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

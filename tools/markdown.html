@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 编辑器 - 立凯的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+    .md-editor { display:flex; gap:16px; height:500px; }
+    .md-pane { flex:1; display:flex; flex-direction:column; }
+    .md-pane label { margin-bottom:6px; font-weight:600; font-size:0.9em; color:var(--text-muted); }
+    .md-pane textarea,
+    .md-preview { flex:1; padding:14px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; font-size:0.95em; resize:none; overflow:auto; }
+    .md-preview { background:var(--card); }
+    .md-preview h1,.md-preview h2,.md-preview h3 { margin-top:16px; margin-bottom:8px; }
+    .md-preview h1 { font-size:1.5em; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    .md-preview h2 { font-size:1.3em; }
+    .md-preview p { margin-bottom:8px; }
+    .md-preview code { background:var(--bg); padding:2px 6px; border-radius:4px; font-size:0.9em; }
+    .md-preview pre { background:var(--bg); padding:12px; border-radius:8px; overflow-x:auto; }
+    .md-preview pre code { background:none; padding:0; }
+    .md-preview blockquote { border-left:3px solid var(--accent); padding:4px 12px; margin:8px 0; color:var(--text-muted); }
+    .md-preview ul,.md-preview ol { padding-left:24px; margin-bottom:8px; }
+    .md-preview table { border-collapse:collapse; width:100%; margin:8px 0; }
+    .md-preview th,.md-preview td { border:1px solid var(--border); padding:6px 10px; text-align:left; }
+    .md-preview img { max-width:100%; }
+    .md-preview a { color:var(--accent); }
+    @media (max-width:768px) { .md-editor { flex-direction:column; } }
+</style>
+</head>
+<body>
+<div class="tool-page" style="max-width:1200px;">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>✍️ Markdown 编辑器</h1>
+<br>
+
+<div class="tool-container">
+    <div style="display:flex;gap:12px;margin-bottom:12px;">
+        <button onclick="insertMd('**粗体**')">B</button>
+        <button onclick="insertMd('*斜体*')"><i>I</i></button>
+        <button onclick="insertMd('~~删除线~~')"><s>S</s></button>
+        <button onclick="insertMd('[链接文字](https://)')">🔗</button>
+        <button onclick="insertMd('![图片描述](https://)')">🖼</button>
+        <button onclick="insertMd('`代码`')">&lt;/&gt;</button>
+        <button onclick="insertMd('\n```\n代码块\n```\n')">代码块</button>
+        <button onclick="insertMd('\n> 引用文字\n')">引用</button>
+        <button onclick="insertMd('\n- 列表项\n')">列表</button>
+        <button onclick="insertMd('\n| 列1 | 列2 |\n|-----|-----|\n| 值1 | 值2 |\n')">表格</button>
+        <button onclick="copyMd()" style="margin-left:auto;background:#6c5ce7;">📋 复制</button>
+    </div>
+
+    <div class="md-editor">
+        <div class="md-pane">
+            <label>编辑</label>
+            <textarea id="mdInput" placeholder="# 在这里写 Markdown..."># 欢迎使用 Markdown 编辑器
+
+## 功能演示
+
+这是**粗体**，这是*斜体*，这是`行内代码`。
+
+> 这是一段引用文字。
+
+### 列表示例
+- 项目一
+- 项目二
+- 项目三
+
+### 代码块
+\`\`\`python
+def hello():
+    print("Hello, World!")
+\`\`\`
+
+### 表格
+| 姓名 | 年龄 | 城市 |
+|------|------|------|
+| 张三 | 25 | 上海 |
+| 李四 | 30 | 北京 |
+
+[点击访问 GitHub](https://github.com)</textarea>
+        </div>
+        <div class="md-pane">
+            <label>预览</label>
+            <div class="md-preview" id="mdPreview"></div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+const input = document.getElementById('mdInput');
+const preview = document.getElementById('mdPreview');
+
+function simpleMdToHtml(md) {
+    // 代码块（优先处理避免干扰）
+    md = md.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) =>
+        `<pre><code class="language-${lang}">${escapeHtml(code.trim())}</code></pre>`);
+    // 行内代码
+    md = md.replace(/`([^`]+)`/g, '<code>$1</code>');
+    // 标题
+    md = md.replace(/^#### (.+)$/gm, '<h4>$1</h4>');
+    md = md.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    md = md.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    md = md.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+    // 粗体斜体
+    md = md.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+    md = md.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    md = md.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    // 删除线
+    md = md.replace(/~~(.+?)~~/g, '<del>$1</del>');
+    // 图片
+    md = md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">');
+    // 链接
+    md = md.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+    // 引用
+    md = md.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+    // 水平线
+    md = md.replace(/^---$/gm, '<hr>');
+    // 表格
+    md = md.replace(/(\|[^\n]+\|\n\|[-| ]+\|\n((?:\|[^\n]+\|\n?)*))/g, (match) => {
+        const lines = match.trim().split('\n');
+        let html = '<table>';
+        lines.forEach((line, i) => {
+            if (i === 1) return; // skip separator
+            const cells = line.split('|').filter(c => c.trim() !== '');
+            const tag = i === 0 ? 'th' : 'td';
+            html += '<tr>' + cells.map(c => `<${tag}>${c.trim()}</${tag}>`).join('') + '</tr>';
+        });
+        return html + '</table>';
+    });
+    // 无序列表
+    md = md.replace(/^[\-\*] (.+)$/gm, '<li>$1</li>');
+    // 有序列表
+    md = md.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+    // 段落（连续非空行）
+    md = md.replace(/\n\n+/g, '</p><p>');
+    md = '<p>' + md + '</p>';
+    // 清理空段落
+    md = md.replace(/<p>\s*<\/p>/g, '');
+    md = md.replace(/<p>\s*<h([1-4])/g, '<h$1');
+    md = md.replace(/<\/h([1-4])>\s*<\/p>/g, '</h$1>');
+    md = md.replace(/<p>\s*<blockquote>/g, '<blockquote>');
+    md = md.replace(/<\/blockquote>\s*<\/p>/g, '</blockquote>');
+    md = md.replace(/<p>\s*<pre>/g, '<pre>');
+    md = md.replace(/<\/pre>\s*<\/p>/g, '</pre>');
+    md = md.replace(/<p>\s*<table>/g, '<table>');
+    md = md.replace(/<\/table>\s*<\/p>/g, '</table>');
+    md = md.replace(/<li>(.+)<\/li>/g, '<ul><li>$1</li></ul>');
+    return md;
+}
+
+function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updatePreview() {
+    preview.innerHTML = simpleMdToHtml(input.value);
+}
+
+function insertMd(text) {
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const before = input.value.substring(0, start);
+    const after = input.value.substring(end);
+    input.value = before + text + after;
+    input.focus();
+    input.selectionStart = input.selectionEnd = start + text.length;
+    updatePreview();
+}
+
+function copyMd() {
+    navigator.clipboard.writeText(input.value);
+    alert('已复制!');
+}
+
+input.addEventListener('input', updatePreview);
+updatePreview();
+</script>
+</body>
+</html>

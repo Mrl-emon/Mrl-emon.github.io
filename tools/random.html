@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>随机数/抽奖 - 立凯的小工具</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="tool-page">
+<a href="../" class="back-link">← 返回首页</a>
+<h1>🎲 随机数 & 抽奖</h1>
+<br>
+
+<!-- 随机数 -->
+<div class="tool-container">
+    <h3>🔢 随机数生成</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div><label>最小值</label><input type="number" id="minVal" value="1" style="width:100px;"></div>
+        <div><label>最大值</label><input type="number" id="maxVal" value="100" style="width:100px;"></div>
+        <div><label>生成数量</label><input type="number" id="countVal" value="1" min="1" max="100" style="width:100px;"></div>
+        <button onclick="generateRandom()">🎲 生成</button>
+    </div>
+    <div class="output" id="randomOutput" style="font-size:1.5em;text-align:center;">—</div>
+</div>
+
+<!-- 抽奖 -->
+<div class="tool-container">
+    <h3>🎯 名单抽奖</h3>
+    <label>名单（一行一个名字）</label>
+    <textarea id="nameList" rows="6" placeholder="张三&#10;李四&#10;王五&#10;赵六">张三
+李四
+王五
+赵六
+陈七
+周八</textarea>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div><label>抽取人数</label><input type="number" id="drawCount" value="1" min="1" style="width:80px;"></div>
+        <button onclick="draw()">🎯 抽奖</button>
+        <button onclick="shuffleAll()" style="background:#6c5ce7;">🔀 全员随机排序</button>
+    </div>
+    <div class="output" id="drawOutput" style="font-size:1.3em;text-align:center;">—</div>
+</div>
+</div>
+
+<script>
+function generateRandom() {
+    const min = parseInt(document.getElementById('minVal').value) || 0;
+    const max = parseInt(document.getElementById('maxVal').value) || 100;
+    let count = parseInt(document.getElementById('countVal').value) || 1;
+    count = Math.min(count, 100);
+    const out = document.getElementById('randomOutput');
+    if (min > max) { out.innerHTML = '<span class="error">最小值不能大于最大值</span>'; return; }
+    const results = [];
+    const range = max - min + 1;
+    if (count > range) count = range;
+    const pool = Array.from({length: range}, (_, i) => min + i);
+    for (let i = 0; i < count; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        results.push(pool.splice(idx, 1)[0]);
+    }
+    out.innerHTML = results.join(' &nbsp;|&nbsp; ');
+}
+
+function draw() {
+    const text = document.getElementById('nameList').value.trim();
+    const count = parseInt(document.getElementById('drawCount').value) || 1;
+    const out = document.getElementById('drawOutput');
+    if (!text) { out.innerHTML = '<span class="error">请先输入名单</span>'; return; }
+    const names = text.split('\n').map(n => n.trim()).filter(Boolean);
+    if (names.length === 0) { out.innerHTML = '<span class="error">名单为空</span>'; return; }
+    if (count > names.length) { out.innerHTML = '<span class="error">抽取人数超过名单总数</span>'; return; }
+    const pool = [...names];
+    const winners = [];
+    for (let i = 0; i < count; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        winners.push(pool.splice(idx, 1)[0]);
+    }
+    out.innerHTML = '🏆 中奖：<br>' + winners.map((w, i) => (i+1) + '. ' + w).join('<br>');
+}
+
+function shuffleAll() {
+    const text = document.getElementById('nameList').value.trim();
+    const out = document.getElementById('drawOutput');
+    if (!text) { out.innerHTML = '<span class="error">请先输入名单</span>'; return; }
+    const names = text.split('\n').map(n => n.trim()).filter(Boolean);
+    if (names.length === 0) { out.innerHTML = '<span class="error">名单为空</span>'; return; }
+    for (let i = names.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [names[i], names[j]] = [names[j], names[i]];
+    }
+    out.innerHTML = names.map((n, i) => (i+1) + '. ' + n).join('<br>');
+}
+</script>
+</body>
+</html>
