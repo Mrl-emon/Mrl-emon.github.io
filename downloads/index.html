@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>资源下载 - 柠檬的个人网站</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+    .dl-container { max-width:900px; margin:0 auto; }
+    .dl-section { margin-bottom:40px; }
+    .dl-section h3 { margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .dl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+    .dl-card { background:var(--card); border-radius:var(--radius); padding:20px; border:1px solid var(--border); display:flex; align-items:center; gap:14px; transition:transform 0.15s,border-color 0.15s; color:inherit; }
+    .dl-card:hover { transform:translateY(-2px); border-color:var(--accent); text-decoration:none; }
+    .dl-icon { font-size:2em; min-width:48px; text-align:center; }
+    .dl-info { flex:1; min-width:0; }
+    .dl-info h4 { font-size:0.95em; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .dl-info .dl-meta { font-size:0.75em; color:var(--text-muted); }
+    .dl-size { font-size:0.8em; color:var(--accent); font-weight:600; white-space:nowrap; }
+    .upload-guide { background:rgba(108,92,231,0.08); padding:20px 24px; border-radius:var(--radius); border:1px dashed var(--accent2); }
+    .upload-guide code { background:var(--bg); padding:2px 8px; border-radius:4px; color:var(--accent); font-size:0.9em; }
+    .upload-guide ol { padding-left:20px; line-height:2; }
+    .empty-state { text-align:center; padding:40px 20px; color:var(--text-muted); }
+    .empty-state p { font-size:1.1em; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-logo">🍋 柠檬</a>
+        <ul class="nav-links">
+            <li><a href="/">首页</a></li>
+            <li><a href="/#tools">小工具</a></li>
+            <li><a href="/#notes">学习笔记</a></li>
+            <li><a href="/#thoughts">碎碎念</a></li>
+            <li><a href="/downloads/" style="color:var(--accent)">📦 下载</a></li>
+        </ul>
+        <button class="nav-toggle">☰</button>
+    </div>
+</nav>
+
+<div class="tool-page dl-container">
+    <h1>📦 资源下载</h1>
+    <p style="color:var(--text-muted);margin-bottom:32px">品质工具模板、学习资料、实用文件</p>
+
+    <!-- 说明 -->
+    <div class="upload-guide" style="margin-bottom:32px">
+        <h3>📤 怎么上传文件？</h3>
+        <p style="color:var(--text-muted);margin-bottom:12px">把文件放到 <code>downloads/</code> 目录，推送到 GitHub 就自动上线。</p>
+        <ol>
+            <li>把文件放到 <code>D:\Ai\website\downloads\</code> 对应文件夹</li>
+            <li>告诉我：<em>"帮我更新下载页面"</em>，我会自动扫描目录并更新列表</li>
+            <li>或者手动运行：<code>git add downloads/ &amp;&amp; git commit -m "新增文件" &amp;&amp; git push</code></li>
+        </ol>
+    </div>
+
+    <!-- 品质模板 -->
+    <div class="dl-section">
+        <h3>📋 品质模板</h3>
+        <div class="dl-grid" id="templates">
+            <div class="empty-state"><p>暂无文件，放进来就有了</p></div>
+        </div>
+    </div>
+
+    <!-- 学习资料 -->
+    <div class="dl-section">
+        <h3>📚 学习资料</h3>
+        <div class="dl-grid" id="materials">
+            <div class="empty-state"><p>暂无文件</p></div>
+        </div>
+    </div>
+
+    <!-- 图片 -->
+    <div class="dl-section">
+        <h3>🖼️ 图片</h3>
+        <div class="dl-grid" id="images">
+            <div class="empty-state"><p>暂无图片</p></div>
+        </div>
+    </div>
+
+    <!-- 其他 -->
+    <div class="dl-section">
+        <h3>📎 其他文件</h3>
+        <div class="dl-grid" id="others">
+            <div class="empty-state"><p>暂无文件</p></div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>© 2026 柠檬 · <a href="https://github.com/Mrl-emon/Mrl-emon.github.io">GitHub Pages</a></p>
+</footer>
+
+<script>
+// 动态加载文件列表
+fetch('downloads/files.json')
+    .then(r => r.json())
+    .then(files => {
+        const cats = { templates: [], materials: [], images: [], others: [] };
+        const icons = { '.pdf':'📄', '.docx':'📝', '.xlsx':'📊', '.pptx':'📽️', '.png':'🖼️', '.jpg':'🖼️', '.jpeg':'🖼️', '.gif':'🎞️', '.svg':'🎨', '.zip':'📦', '.rar':'📦', '.7z':'📦', '.mp4':'🎬', '.mp3':'🎵', '.txt':'📃', '.md':'📝', '.csv':'📊' };
+        files.forEach(f => {
+            const cat = f.cat || 'others';
+            if (cats[cat]) cats[cat].push(f);
+        });
+        for (const [cat, items] of Object.entries(cats)) {
+            const grid = document.getElementById(cat);
+            if (!items.length) continue;
+            const ext = (f) => f.name.slice(f.name.lastIndexOf('.')).toLowerCase();
+            const icon = (f) => icons[ext(f)] || '📎';
+            const size = (b) => b < 1024 ? b+'B' : b < 1048576 ? (b/1024).toFixed(1)+'KB' : (b/1048576).toFixed(1)+'MB';
+            grid.innerHTML = items.map(f => `
+                <a href="downloads/${f.path}" class="dl-card" download>
+                    <span class="dl-icon">${icon(f)}</span>
+                    <div class="dl-info">
+                        <h4>${f.name}</h4>
+                        <span class="dl-meta">${f.desc||''}</span>
+                    </div>
+                    <span class="dl-size">${size(f.size)}</span>
+                </a>
+            `).join('');
+        }
+    })
+    .catch(() => {});
+
+// 移动端导航
+document.querySelector('.nav-toggle').addEventListener('click', function() {
+    document.querySelector('.nav-links').classList.toggle('active');
+});
+</script>
+</body>
+</html>
