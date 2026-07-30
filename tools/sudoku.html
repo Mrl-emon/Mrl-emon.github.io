@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数独 - 柠檬的小工具</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* ===== 数独专用样式 ===== */
+        .sudoku-layout {
+            display: flex; gap: 28px; align-items: flex-start;
+            flex-wrap: wrap; justify-content: center;
+        }
+
+        /* 游戏控制栏 */
+        .sudoku-top {
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+            margin-bottom: 16px; justify-content: center;
+        }
+        .sudoku-top select, .sudoku-top button { margin: 0; }
+
+        /* 数独盘 */
+        .sudoku-board-wrap { position: relative; }
+        .sudoku-board {
+            display: grid;
+            grid-template-columns: repeat(9, 44px);
+            grid-template-rows: repeat(9, 44px);
+            border: 2px solid var(--text);
+            border-radius: 4px;
+            background: #1a1a28;
+        }
+        .sudoku-cell {
+            width: 44px; height: 44px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.15em; font-weight: 600; cursor: pointer;
+            border: 1px solid #2a2a3a;
+            transition: background 0.1s;
+            position: relative;
+            user-select: none;
+        }
+        /* 3x3 宫格粗边框 */
+        .sudoku-cell:nth-child(3n) { border-right: 2px solid var(--text); }
+        .sudoku-cell:nth-child(9n) { border-right: 1px solid #2a2a3a; }
+        .sudoku-cell:nth-child(n+19):nth-child(-n+27) { border-bottom: 2px solid var(--text); }
+        .sudoku-cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--text); }
+        /* 3x3 宫格左边框 */
+        .sudoku-cell:nth-child(9n+1) { border-left: 2px solid var(--text); }
+        .sudoku-cell:nth-child(1) { border-left: 2px solid var(--text); }
+        /* 3x3 宫格顶边框 */
+        .sudoku-cell:nth-child(-n+9) { border-top: 2px solid var(--text); }
+
+        .sudoku-cell:hover { background: #2a2a40; }
+        .sudoku-cell.selected { background: #3a3a55 !important; }
+        .sudoku-cell.highlighted { background: #2a2a45; }
+        .sudoku-cell.same-number { background: #2a2a4a; }
+        .sudoku-cell.given { color: var(--accent); font-weight: 700; }
+        .sudoku-cell.user-input { color: #4fc3f7; font-weight: 600; }
+        .sudoku-cell.error { color: #ff6b6b !important; }
+        .sudoku-cell.conflict { background: rgba(255,68,68,0.25) !important; }
+
+        /* 铅笔标记（候选数） */
+        .pencil-marks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            width: 100%; height: 100%;
+            position: absolute; top: 0; left: 0;
+        }
+        .pencil-mark {
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.5em; color: #8888a0; font-weight: 400;
+        }
+
+        /* 工具按钮区 */
+        .sudoku-tools {
+            background: var(--card); border-radius: var(--radius);
+            padding: 16px; border: 1px solid var(--border);
+            min-width: 200px;
+        }
+        .num-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px; margin-bottom: 12px;
+        }
+        .num-btn {
+            padding: 10px 0; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 1.1em;
+            font-weight: 700; cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .num-btn:hover { border-color: var(--accent); background: #2a2a3a; }
+        .num-btn:active { transform: scale(0.95); }
+        .num-btn.completed { opacity: 0.3; }
+
+        .tool-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px; margin-bottom: 8px;
+        }
+        .tool-row-full { grid-template-columns: 1fr; }
+
+        .tool-btn {
+            padding: 9px 0; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 0.9em;
+            cursor: pointer; transition: all 0.15s;
+            text-align: center;
+        }
+        .tool-btn:hover { border-color: var(--accent); background: #2a2a3a; }
+        .tool-btn.active {
+            border-color: var(--accent); background: rgba(245,166,35,0.15);
+            color: var(--accent);
+        }
+        .tool-btn.primary-btn {
+            background: var(--accent); color: #000; border-color: var(--accent);
+            font-weight: 600;
+        }
+        .tool-btn.primary-btn:hover { opacity: 0.9; }
+
+        /* 游戏状态信息 */
+        .sudoku-status {
+            display: flex; gap: 16px; justify-content: center;
+            margin-top: 14px; font-size: 0.9em; color: var(--text-muted);
+        }
+        .sudoku-status span { display: flex; align-items: center; gap: 4px; }
+        .sudoku-status .num-left { color: var(--accent); font-weight: 600; }
+
+        /* 弹出胜利信息 */
+        .victory-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7); z-index: 999;
+            justify-content: center; align-items: center;
+        }
+        .victory-overlay.show { display: flex; }
+        .victory-box {
+            background: var(--card); border-radius: var(--radius);
+            padding: 40px; border: 1px solid var(--accent);
+            text-align: center; max-width: 380px;
+        }
+        .victory-box h2 { font-size: 2em; margin-bottom: 8px; }
+        .victory-box p { color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+        .victory-box .highlight { font-size: 1.5em; }
+
+        /* 响应式 */
+        @media (max-width: 700px) {
+            .sudoku-board { grid-template-columns: repeat(9, 36px); grid-template-rows: repeat(9, 36px); }
+            .sudoku-cell { width: 36px; height: 36px; font-size: 1em; }
+            .sudoku-layout { flex-direction: column; align-items: center; }
+            .sudoku-tools { min-width: auto; width: 100%; max-width: 360px; }
+        }
+        @media (max-width: 400px) {
+            .sudoku-board { grid-template-columns: repeat(9, 32px); grid-template-rows: repeat(9, 32px); }
+            .sudoku-cell { width: 32px; height: 32px; font-size: 0.85em; }
+            .pencil-mark { font-size: 0.4em; }
+        }
+    </style>
+</head>
+<body>
+<div class="tool-page">
+    <a href="../" class="back-link">← 返回首页</a>
+    <h1>🧩 数独</h1>
+    <br>
+
+    <div class="tool-container">
+        <!-- 顶部控制 -->
+        <div class="sudoku-top">
+            <select id="difficulty">
+                <option value="easy">😊 简单 (挖空30)</option>
+                <option value="medium" selected>🤔 中等 (挖空40)</option>
+                <option value="hard">😰 困难 (挖空50)</option>
+                <option value="expert">🧠 专家 (挖空55)</option>
+            </select>
+            <button onclick="newGame()">🔄 新游戏</button>
+            <button id="undoBtn" onclick="undo()" disabled>↩ 撤销</button>
+        </div>
+
+        <!-- 主布局 -->
+        <div class="sudoku-layout">
+            <!-- 数独盘 -->
+            <div class="sudoku-board-wrap">
+                <div id="sudokuBoard" class="sudoku-board"></div>
+            </div>
+
+            <!-- 工具面板 -->
+            <div class="sudoku-tools">
+                <!-- 数字键盘 -->
+                <div class="num-pad" id="numPad">
+                    <button class="num-btn" data-num="1">1</button>
+                    <button class="num-btn" data-num="2">2</button>
+                    <button class="num-btn" data-num="3">3</button>
+                    <button class="num-btn" data-num="4">4</button>
+                    <button class="num-btn" data-num="5">5</button>
+                    <button class="num-btn" data-num="6">6</button>
+                    <button class="num-btn" data-num="7">7</button>
+                    <button class="num-btn" data-num="8">8</button>
+                    <button class="num-btn" data-num="9">9</button>
+                </div>
+
+                <!-- 操作工具 -->
+                <div class="tool-row">
+                    <button class="tool-btn" id="pencilBtn" onclick="togglePencil()">✏️ 笔记</button>
+                    <button class="tool-btn" id="eraserBtn" onclick="toggleEraser()">🧹 橡皮</button>
+                </div>
+                <div class="tool-row tool-row-full">
+                    <button class="tool-btn" onclick="checkConflicts()">🔍 检查冲突</button>
+                </div>
+                <div class="tool-row tool-row-full">
+                    <button class="tool-btn primary-btn" onclick="getHint()">💡 提示</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 状态栏 -->
+        <div class="sudoku-status">
+            <span>⏱ <span id="timer">0</span>s</span>
+            <span>剩余 <span id="remaining" class="num-left">81</span></span>
+            <span>难度: <span id="diffLabel">中等</span></span>
+        </div>
+    </div>
+</div>
+
+<!-- 胜利弹窗 -->
+<div id="victoryOverlay" class="victory-overlay">
+    <div class="victory-box">
+        <h2>🎉 恭喜完成！</h2>
+        <p>你成功解出了这道数独！</p>
+        <p>用时 <span class="highlight" id="finalTime">0</span> 秒</p>
+        <p>难度: <span id="finalDiff">中等</span></p>
+        <button class="tool-btn primary-btn" onclick="closeVictory()" style="padding:10px 32px;margin-top:8px;">👍 太棒了</button>
+    </div>
+</div>
+
+<script>
+// ============================================================
+//  数独引擎
+// ============================================================
+
+let board = [];          // 当前盘面 (9x9, 0=空)
+let solution = [];       // 完整解
+let given = [];          // 初始给定标记 (9x8, boolean)
+let pencilMarks = [];    // 候选数标记 (9x9, Set)
+let selectedRow = -1, selectedCol = -1;
+let isPencilMode = false;
+let isEraserMode = false;
+let timerInterval = null;
+let seconds = 0;
+let gameStarted = false;
+
+// 撤销栈: [{row, col, oldValue, oldPencils}]
+let undoStack = [];
+const MAX_UNDO = 50;
+
+const difficultyMap = {
+    easy:   { label: '简单', remove: 30 },
+    medium: { label: '中等', remove: 40 },
+    hard:   { label: '困难', remove: 50 },
+    expert: { label: '专家', remove: 55 }
+};
+
+// ============================================================
+//  数独生成 (回溯法)
+// ============================================================
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+/** 检查在 board[row][col] 放 num 是否合法 */
+function isValid(grid, row, col, num) {
+    for (let i = 0; i < 9; i++) {
+        if (grid[row][i] === num) return false;
+        if (grid[i][col] === num) return false;
+    }
+    const br = Math.floor(row / 3) * 3;
+    const bc = Math.floor(col / 3) * 3;
+    for (let r = br; r < br + 3; r++)
+        for (let c = bc; c < bc + 3; c++)
+            if (grid[r][c] === num) return false;
+    return true;
+}
+
+/** 用回溯法填满一个空棋盘 */
+function solveGrid(grid) {
+    for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+            if (grid[r][c] === 0) {
+                const nums = shuffle([1,2,3,4,5,6,7,8,9]);
+                for (const n of nums) {
+                    if (isValid(grid, r, c, n)) {
+                        grid[r][c] = n;
+                        if (solveGrid(grid)) return true;
+                        grid[r][c] = 0;
+                    }
+                }
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+/** 生成一个完整数独，然后挖空 */
+function generatePuzzle(removeCount) {
+    // 1. 生成完整解
+    const sol = Array.from({ length: 9 }, () => Array(9).fill(0));
+    solveGrid(sol);
+    solution = sol.map(row => [...row]);
+
+    // 2. 挖空
+    const puzzle = sol.map(row => [...row]);
+    const cells = [];
+    for (let r = 0; r < 9; r++)
+        for (let c = 0; c < 9; c++)
+            cells.push([r, c]);
+    shuffle(cells);
+
+    let removed = 0;
+    for (const [r, c] of cells) {
+        if (removed >= removeCount) break;
+        puzzle[r][c] = 0;
+        removed++;
+    }
+
+    return puzzle;
+}
+
+// ============================================================
+//  盘面渲染
+// ============================================================
+
+function render() {
+    const boardEl = document.getElementById('sudokuBoard');
+    boardEl.innerHTML = '';
+
+    for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'sudoku-cell';
+            cell.dataset.row = r;
+            cell.dataset.col = c;
+
+            // 选中高亮
+            const isSelected = (r === selectedRow && c === selectedCol);
+            const isSameRow = (r === selectedRow);
+            const isSameCol = (c === selectedCol);
+            const isSameBox = selectedRow >= 0 && selectedCol >= 0 &&
+                Math.floor(r / 3) === Math.floor(selectedRow / 3) &&
+                Math.floor(c / 3) === Math.floor(selectedCol / 3);
+
+            if (isSelected) cell.classList.add('selected');
+            else if (isSameRow || isSameCol || isSameBox) cell.classList.add('highlighted');
+
+            // 同一数字高亮
+            if (selectedRow >= 0 && selectedCol >= 0 && board[selectedRow][selectedCol] !== 0) {
+                const selVal = board[selectedRow][selectedCol];
+                if (board[r][c] === selVal && !isSelected) {
+                    cell.classList.add('same-number');
+                }
+            }
+
+            // 给定 / 用户输入
+            if (given[r][c]) {
+                cell.classList.add('given');
+            } else if (board[r][c] !== 0) {
+                cell.classList.add('user-input');
+            }
+
+            // 显示数字或候选数
+            if (board[r][c] !== 0) {
+                cell.textContent = board[r][c];
+            } else if (pencilMarks[r][c] && pencilMarks[r][c].size > 0) {
+                const pm = pencilMarks[r][c];
+                const marksDiv = document.createElement('div');
+                marksDiv.className = 'pencil-marks';
+                for (let n = 1; n <= 9; n++) {
+                    const span = document.createElement('span');
+                    span.className = 'pencil-mark';
+                    span.textContent = pm.has(n) ? n : '';
+                    marksDiv.appendChild(span);
+                }
+                cell.appendChild(marksDiv);
+            }
+
+            cell.addEventListener('click', () => selectCell(r, c));
+            boardEl.appendChild(cell);
+        }
+    }
+
+    // 更新剩余计数
+    updateRemaining();
+    // 更新数字按钮完成状态
+    updateNumButtons();
+}
+
+function selectCell(r, c) {
+    if (gameOver) return;
+    selectedRow = r;
+    selectedCol = c;
+    render();
+
+    // 如果在橡皮模式，点击清除
+    if (isEraserMode) {
+        clearCell(r, c);
+    }
+}
+
+// ============================================================
+//  输入处理
+// ============================================================
+
+function placeNumber(num) {
+    if (gameOver) return;
+    if (selectedRow < 0 || selectedCol < 0) return;
+    const r = selectedRow, c = selectedCol;
+    if (given[r][c]) return; // 初始给定不能改
+
+    if (!gameStarted) { startTimer(); gameStarted = true; }
+
+    if (isEraserMode) {
+        clearCell(r, c);
+        return;
+    }
+
+    // 保存撤销信息
+    const oldValue = board[r][c];
+    const oldPencils = pencilMarks[r][c] ? new Set(pencilMarks[r][c]) : new Set();
+    undoStack.push({ row: r, col: c, oldValue, oldPencils });
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    document.getElementById('undoBtn').disabled = false;
+
+    if (isPencilMode) {
+        // 笔记模式: 切换候选数
+        if (!pencilMarks[r][c]) pencilMarks[r][c] = new Set();
+        if (pencilMarks[r][c].has(num)) {
+            pencilMarks[r][c].delete(num);
+        } else {
+            pencilMarks[r][c].add(num);
+        }
+        board[r][c] = 0; // 清除实际数字
+    } else {
+        // 正常模式: 填入数字
+        board[r][c] = num;
+        // 清除该格的候选数
+        pencilMarks[r][c] = new Set();
+        // 清除同行/列/宫该数字的候选数
+        for (let i = 0; i < 9; i++) {
+            if (pencilMarks[r][i]) pencilMarks[r][i].delete(num);
+            if (pencilMarks[i][c]) pencilMarks[i][c].delete(num);
+        }
+        const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+        for (let dr = 0; dr < 3; dr++)
+            for (let dc = 0; dc < 3; dc++)
+                if (pencilMarks[br + dr][bc + dc])
+                    pencilMarks[br + dr][bc + dc].delete(num);
+
+        // 检查胜利
+        checkVictory();
+    }
+
+    render();
+}
+
+function clearCell(r, c) {
+    if (given[r][c]) return;
+    if (board[r][c] === 0 && (!pencilMarks[r][c] || pencilMarks[r][c].size === 0)) return;
+
+    const oldValue = board[r][c];
+    const oldPencils = pencilMarks[r][c] ? new Set(pencilMarks[r][c]) : new Set();
+    undoStack.push({ row: r, col: c, oldValue, oldPencils });
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    document.getElementById('undoBtn').disabled = false;
+
+    board[r][c] = 0;
+    pencilMarks[r][c] = new Set();
+    render();
+}
+
+function undo() {
+    if (undoStack.length === 0) return;
+    const action = undoStack.pop();
+    const { row, col, oldValue, oldPencils } = action;
+    board[row][col] = oldValue;
+    pencilMarks[row][col] = new Set(oldPencils);
+    selectedRow = row;
+    selectedCol = col;
+    if (undoStack.length === 0) document.getElementById('undoBtn').disabled = true;
+    render();
+}
+
+// ============================================================
+//  工具切换
+// ============================================================
+
+function togglePencil() {
+    isPencilMode = !isPencilMode;
+    if (isPencilMode) isEraserMode = false;
+    document.getElementById('pencilBtn').classList.toggle('active', isPencilMode);
+    document.getElementById('eraserBtn').classList.toggle('active', isEraserMode);
+}
+
+function toggleEraser() {
+    isEraserMode = !isEraserMode;
+    if (isEraserMode) isPencilMode = false;
+    document.getElementById('eraserBtn').classList.toggle('active', isEraserMode);
+    document.getElementById('pencilBtn').classList.toggle('active', isPencilMode);
+}
+
+// 键盘支持
+document.addEventListener('keydown', (e) => {
+    if (gameOver) return;
+    if (e.key >= '1' && e.key <= '9') {
+        placeNumber(parseInt(e.key));
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedRow >= 0 && selectedCol >= 0) clearCell(selectedRow, selectedCol);
+    } else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        undo();
+    } else if (e.key === 'p' || e.key === 'P') {
+        togglePencil();
+    } else if (e.key === 'e' || e.key === 'E') {
+        toggleEraser();
+    } else if (e.key === 'ArrowUp' && selectedRow > 0) {
+        e.preventDefault(); selectCell(selectedRow - 1, selectedCol);
+    } else if (e.key === 'ArrowDown' && selectedRow < 8) {
+        e.preventDefault(); selectCell(selectedRow + 1, selectedCol);
+    } else if (e.key === 'ArrowLeft' && selectedCol > 0) {
+        e.preventDefault(); selectCell(selectedRow, selectedCol - 1);
+    } else if (e.key === 'ArrowRight' && selectedCol < 8) {
+        e.preventDefault(); selectCell(selectedRow, selectedCol + 1);
+    }
+});
+
+// 数字按钮点击
+document.querySelectorAll('.num-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        placeNumber(parseInt(btn.dataset.num));
+    });
+});
+
+// ============================================================
+//  游戏逻辑
+// ============================================================
+
+function newGame() {
+    const diff = document.getElementById('difficulty').value;
+    const removeCount = difficultyMap[diff].remove;
+
+    // 重置状态
+    stopTimer();
+    seconds = 0;
+    gameStarted = false;
+    selectedRow = -1; selectedCol = -1;
+    isPencilMode = false; isEraserMode = false;
+    undoStack = [];
+    document.getElementById('undoBtn').disabled = true;
+    document.getElementById('pencilBtn').classList.remove('active');
+    document.getElementById('eraserBtn').classList.remove('active');
+    document.getElementById('timer').textContent = '0';
+    document.getElementById('diffLabel').textContent = difficultyMap[diff].label;
+    document.getElementById('victoryOverlay').classList.remove('show');
+
+    // 生成谜题
+    const puzzle = generatePuzzle(removeCount);
+    board = puzzle.map(row => [...row]);
+    given = puzzle.map(row => row.map(cell => cell !== 0));
+    pencilMarks = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
+
+    // 自动选中第一个空位
+    for (let r = 0; r < 9; r++)
+        for (let c = 0; c < 9; c++)
+            if (!given[r][c]) { selectedRow = r; selectedCol = c; r = 9; break; }
+
+    render();
+}
+
+function checkConflicts() {
+    let hasError = false;
+    // 检查每行/列/宫是否有重复
+    const conflictMap = Array.from({ length: 9 }, () => Array(9).fill(false));
+
+    // 行
+    for (let r = 0; r < 9; r++) {
+        for (let a = 0; a < 9; a++) {
+            if (board[r][a] === 0) continue;
+            for (let b = a + 1; b < 9; b++) {
+                if (board[r][a] === board[r][b]) {
+                    conflictMap[r][a] = true;
+                    conflictMap[r][b] = true;
+                    hasError = true;
+                }
+            }
+        }
+    }
+    // 列
+    for (let c = 0; c < 9; c++) {
+        for (let a = 0; a < 9; a++) {
+            if (board[a][c] === 0) continue;
+            for (let b = a + 1; b < 9; b++) {
+                if (board[a][c] === board[b][c]) {
+                    conflictMap[a][c] = true;
+                    conflictMap[b][c] = true;
+                    hasError = true;
+                }
+            }
+        }
+    }
+    // 宫
+    for (let br = 0; br < 3; br++) {
+        for (let bc = 0; bc < 3; bc++) {
+            const cells = [];
+            for (let dr = 0; dr < 3; dr++)
+                for (let dc = 0; dc < 3; dc++)
+                    cells.push([br * 3 + dr, bc * 3 + dc]);
+            for (let a = 0; a < 9; a++) {
+                const [r1, c1] = cells[a];
+                if (board[r1][c1] === 0) continue;
+                for (let b = a + 1; b < 9; b++) {
+                    const [r2, c2] = cells[b];
+                    if (board[r1][c1] === board[r2][c2]) {
+                        conflictMap[r1][c1] = true;
+                        conflictMap[r2][c2] = true;
+                        hasError = true;
+                    }
+                }
+            }
+        }
+    }
+
+    if (!hasError) {
+        alert('✅ 目前没有冲突，继续加油！');
+        return;
+    }
+
+    // 临时显示冲突格
+    const cells = document.querySelectorAll('.sudoku-cell');
+    cells.forEach(cell => {
+        const r = parseInt(cell.dataset.row);
+        const c = parseInt(cell.dataset.col);
+        if (conflictMap[r][c]) {
+            cell.classList.add('conflict');
+        }
+    });
+
+    setTimeout(() => {
+        cells.forEach(cell => cell.classList.remove('conflict'));
+    }, 2000);
+}
+
+function getHint() {
+    if (gameOver) return;
+    // 找一个空格填入正确答案
+    for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+            if (!given[r][c] && board[r][c] === 0) {
+                if (!gameStarted) { startTimer(); gameStarted = true; }
+                // 保存撤销
+                const oldPencils = pencilMarks[r][c] ? new Set(pencilMarks[r][c]) : new Set();
+                undoStack.push({ row: r, col: c, oldValue: 0, oldPencils });
+                if (undoStack.length > MAX_UNDO) undoStack.shift();
+                document.getElementById('undoBtn').disabled = false;
+
+                board[r][c] = solution[r][c];
+                pencilMarks[r][c] = new Set();
+                // 清除相关候选数
+                for (let i = 0; i < 9; i++) {
+                    if (pencilMarks[r][i]) pencilMarks[r][i].delete(solution[r][c]);
+                    if (pencilMarks[i][c]) pencilMarks[i][c].delete(solution[r][c]);
+                }
+                const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+                for (let dr = 0; dr < 3; dr++)
+                    for (let dc = 0; dc < 3; dc++)
+                        if (pencilMarks[br + dr][bc + dc])
+                            pencilMarks[br + dr][bc + dc].delete(solution[r][c]);
+
+                selectedRow = r; selectedCol = c;
+                render();
+                checkVictory();
+                return;
+            }
+        }
+    }
+    alert('已经没有空格了，尝试检查冲突吧！');
+}
+
+function checkVictory() {
+    for (let r = 0; r < 9; r++)
+        for (let c = 0; c < 9; c++)
+            if (board[r][c] !== solution[r][c]) return;
+    // 胜利！
+    gameOver = true;
+    stopTimer();
+    document.getElementById('finalTime').textContent = seconds;
+    document.getElementById('finalDiff').textContent = document.getElementById('diffLabel').textContent;
+    setTimeout(() => {
+        document.getElementById('victoryOverlay').classList.add('show');
+    }, 300);
+}
+
+function closeVictory() {
+    document.getElementById('victoryOverlay').classList.remove('show');
+}
+
+function updateRemaining() {
+    let count = 0;
+    for (let r = 0; r < 9; r++)
+        for (let c = 0; c < 9; c++)
+            if (board[r][c] === 0) count++;
+    document.getElementById('remaining').textContent = count;
+}
+
+function updateNumButtons() {
+    const counts = Array(10).fill(0);
+    for (let r = 0; r < 9; r++)
+        for (let c = 0; c < 9; c++)
+            if (board[r][c] !== 0) counts[board[r][c]]++;
+
+    document.querySelectorAll('.num-btn').forEach(btn => {
+        const n = parseInt(btn.dataset.num);
+        btn.classList.toggle('completed', counts[n] >= 9);
+    });
+}
+
+// ============================================================
+//  计时器
+// ============================================================
+
+function startTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => {
+        seconds++;
+        document.getElementById('timer').textContent = seconds;
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+// ============================================================
+//  初始化
+// ============================================================
+
+let gameOver = false;
+newGame();
+</script>
+</body>
+</html>
